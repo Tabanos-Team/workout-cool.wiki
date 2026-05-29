@@ -1,4 +1,4 @@
-# Plan de Pruebas Untitarias
+# Plan de Pruebas Unitarias
 
 ## Objetivo
 
