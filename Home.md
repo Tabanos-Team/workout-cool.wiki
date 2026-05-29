@@ -53,8 +53,14 @@ Fuera de alcance inicial:
 
 
 ## 3. Casos de Prueba (Diseño de Casos)
+Las prubas unitarias se enfocaran en los modulos de  entidades (Domain entities)  y features ( Business units)
 
-### Premium y pagos
+
+### entidades
+- excercise
+- users
+### features
+
 
 Archivos principales:
 
@@ -65,7 +71,7 @@ Archivos principales:
 - `app/api/webhooks/stripe/route.ts`
 - `app/api/webhooks/revenuecat/route.ts`
 
-### Server Actions
+
 
 Las Server Actions deben probarse aislando sus dependencias:
 
@@ -95,9 +101,9 @@ Acciones críticas:
 - `src/features/update-password/model/update-password.action.ts`
 
 
-### Helpers y lógica pura
+Helpers y lógica pura
 
-Priorizar funciones sin UI porque son rápidas de probar y suben cobertura con bajo costo.
+
 
 Archivos principales:
 
