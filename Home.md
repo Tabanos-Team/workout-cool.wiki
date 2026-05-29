@@ -1,3 +1,13 @@
+
+<div align="center">
+
+# Equipo Tábano
+
+<img width="225" height="225" alt="image" src="https://github.com/user-attachments/assets/6824f0d3-7657-410f-a611-07823765f76a" />
+
+</div>
+
+
 # Plan de Pruebas Unitarias
 
 ## Objetivo
