@@ -1,195 +1,149 @@
+<div align="center">
 
-# Plan de Pruebas Unitarias
+# Tábano Team
 
-## Objetivo
+<img width="225" height="225" alt="image" src="https://github.com/user-attachments/assets/6824f0d3-7657-410f-a611-07823765f76a" />
 
-Implementar una estrategia de pruebas unitarias para Workout Cool que valide la lógica crítica del producto, reduzca regresiones en flujos principales y permita medir cobertura de forma continua en CI.
+</div>
 
-El proyecto actualmente no tiene framework de pruebas configurado. Este plan propone introducir una base moderna para Next.js, React 19, TypeScript, Server Actions, React Query, Zustand, Zod, Prisma y componentes UI.
+# Workout Cool
 
-## 1. Alcance (Scope)
-Las pruebas unitarias cubrirán:
+# 1. Información General del Proyecto
 
-- Funciones puras en `shared/lib`, `features/*/lib` y helpers.
-- Server Actions con dependencias mockeadas.
-- Manejo de errores, permisos, loading states y estados vacíos.
+| Propiedad | Valor |
+|------------|---------|
+| Nombre del producto | Workout Cool |
+| Tipo de aplicación | Aplicación Web Progresiva (PWA) |
+| Licencia | MIT |
+| Lenguaje principal | TypeScript |
+| Framework principal | Next.js 15 |
+| Repositorio original | github.com/Snouzy/workout-cool |
+| Fork académico | github.com/CZrich/workout-cool |
 
-Fuera de alcance inicial:
+## Descripción
 
-- Interfaces de UI
-- Pruebas visuales/regresión por screenshot.
-- Pruebas reales contra Stripe, RevenueCat, OpenPanel, SMTP o APIs externas.
-- Pruebas de carga/performance.
+Workout Cool es una plataforma web orientada al entrenamiento físico que permite a los usuarios crear, administrar y realizar rutinas de ejercicios personalizadas. Además, ofrece funcionalidades de seguimiento de progreso, gestión de programas de entrenamiento, suscripciones premium y herramientas administrativas para la gestión del sistema.
 
+El proyecto es utilizado como caso de estudio para la implementación de una estrategia de pruebas unitarias dentro del curso de Pruebas de Software.
 
+---
 
-## 2. Entorno y Herramientas
+# 2. Tecnologías Principales
 
+| Categoría | Tecnología |
+|------------|------------|
+| Frontend | React 19 |
+| Framework | Next.js 15 |
+| Lenguaje | TypeScript |
+| Base de Datos | PostgreSQL |
+| ORM | Prisma |
+| Autenticación | Better Auth |
+| Validación | Zod |
+| Estado Global | Zustand |
+| Estado Servidor | TanStack React Query |
+| Pagos | Stripe, RevenueCat |
+| Testing | Vitest |
+| CI/CD | GitHub Actions |
 
-### Framework principal
+---
 
-**Vitest**
+# 3. Arquitectura y Componentes del Sistema
 
-- Compatible con TypeScript y Vite-style tooling.
-- API similar a Jest.
-- Buen soporte para mocks, spies y coverage.
-- Rápido para ejecución local y CI.
+Workout Cool implementa una arquitectura basada en **Feature-Sliced Design (FSD)**, la cual organiza el sistema en módulos independientes para facilitar el mantenimiento, la escalabilidad y las pruebas.
 
-### Coverage
+## Módulos principales
 
-**@vitest/coverage-v8**
+- Auth
+- Premium
+- Programs
+- Workout Builder
+- Workout Session
+- Statistics
+- Leaderboard
+- Admin
 
-- Reportes en consola, HTML y CI.
-- Permite umbrales por líneas, ramas, funciones y statements.
+## Entidades principales
 
+- User
+- Exercise
+- Program
+- ProgramSession
 
-## 3. Casos de Prueba (Diseño de Casos)
-Las prubas unitarias se enfocaran en los modulos de  entidades (Domain entities)  y features ( Business units)
+## Diagrama de Uml
+```mermaid
+flowchart LR
 
+    Usuario[👤 Usuario]
+    Admin[👨‍💼 Administrador]
 
-### entidades
-- excercise
-- users
-### features
+    UC1([Registrarse])
+    UC2([Iniciar sesión])
+    UC3([Cambiar contraseña])
+    UC4([Buscar ejercicios])
+    UC5([Crear programa de entrenamiento])
+    UC6([Acceder a programas predefinidos])
+    UC7([Registrar sesión de entrenamiento])
+    UC8([Visualizar estadísticas])
+    UC9([Consultar ranking global])
+    UC10([Suscribirse a Premium])
 
+    UC11([Gestionar ejercicios])
+    UC12([Gestionar programas])
+    UC13([Gestionar usuarios])
 
-Archivos principales:
+    Usuario --> UC1
+    Usuario --> UC2
+    Usuario --> UC3
+    Usuario --> UC4
+    Usuario --> UC5
+    Usuario --> UC6
+    Usuario --> UC7
+    Usuario --> UC8
+    Usuario --> UC9
+    Usuario --> UC10
 
-- `src/shared/lib/premium/*.ts`
-- `src/shared/lib/premium/providers/*.ts`
-- `src/shared/lib/revenuecat/*.ts`
-- `src/features/premium/ui/*.tsx`
-- `app/api/webhooks/stripe/route.ts`
-- `app/api/webhooks/revenuecat/route.ts`
-
-
-
-Las Server Actions deben probarse aislando sus dependencias:
-
-- Prisma mockeado.
-- Sesión/usuario mockeado.
-- Safe action client mockeado cuando aplique.
-- Servicios externos mockeados.
-
-Casos mínimos:
-
-- Usuario autorizado.
-- Usuario no autenticado.
-- Usuario sin permisos.
-- Input inválido.
-- Operación exitosa.
-- Error de base de datos.
-- Error controlado devuelto al cliente.
-
-Acciones críticas:
-
-- `src/features/auth/signup/model/signup.action.ts`
-- `src/features/programs/actions/*.ts`
-- `src/features/workout-builder/actions/*.ts`
-- `src/features/workout-session/actions/*.ts`
-- `src/features/admin/programs/actions/*.ts`
-- `src/entities/user/model/get-users.actions.ts`
-- `src/features/update-password/model/update-password.action.ts`
-
-
-Helpers y lógica pura
-
-
-
-Archivos principales:
-
-- `src/shared/lib/date.ts`
-- `src/shared/lib/format.ts`
-- `src/shared/lib/slug.ts`
-- `src/shared/lib/weight-conversion.ts`
-- `src/shared/lib/guards.ts`
-- `src/shared/lib/access-control.ts`
-- `src/shared/lib/i18n-mapper.ts`
-- `src/shared/lib/locale-slug.ts`
-- `src/shared/lib/premium/premium.service.ts`
-- `src/features/programs/lib/*.ts`
-- `src/features/leaderboard/lib/utils.ts`
-- `src/features/release-notes/lib/date-utils.ts`
-- `src/features/update-password/lib/validate-password.ts`
-
-Casos a probar:
-
-- Entradas normales.
-- Entradas límite.
-- Entradas nulas o vacías cuando el tipo lo permita.
-- Errores esperados.
-- Formatos por locale cuando aplique.
-
-### Convenciones de archivos
-
-Colocar las pruebas junto al archivo probado:
-
-```text
-src/features/auth/signin/schema/signin.schema.ts
-src/features/auth/signin/schema/signin.schema.test.ts
+    Admin --> UC2
+    Admin --> UC11
+    Admin --> UC12
+    Admin --> UC13
 ```
 
-Para componentes:
+# 4. Requerimientos Funcionales Principales
 
-```text
-src/features/admin/users/list/ui/users-table.tsx
-src/features/admin/users/list/ui/users-table.test.tsx
-```
+Los requerimientos funcionales representan las funcionalidades más importantes del sistema y sirven como base para la estrategia de pruebas.
 
-Para helpers de testing:
+| ID | Requerimiento |
+|----|--------------|
+| RF01 | El usuario puede registrarse proporcionando email y contraseña. |
+| RF03 | El usuario puede iniciar sesión con sus credenciales. |
+| RF06 | El usuario puede cambiar su contraseña desde su perfil. |
+| RF09 | El usuario puede suscribirse al plan premium. |
+| RF10 | El sistema procesa pagos mediante Stripe. |
+| RF11 | El sistema procesa suscripciones mediante RevenueCat. |
+| RF13 | El usuario puede buscar ejercicios por nombre, grupo muscular o tipo. |
+| RF16 | El usuario puede crear programas de entrenamiento personalizados. |
+| RF17 | El usuario puede acceder a programas de entrenamiento predefinidos. |
+| RF18 | El usuario puede registrar series, repeticiones y peso por ejercicio. |
+| RF20 | El usuario puede visualizar estadísticas de progreso. |
+| RF21 | El usuario puede consultar el ranking global de usuarios. |
+| RF22 | El administrador puede gestionar ejercicios. |
+| RF23 | El administrador puede gestionar programas de entrenamiento. |
+| RF24 | El administrador puede gestionar usuarios del sistema. |
+| RF25 | El sistema soporta múltiples idiomas. |
 
-```text
-src/test/setup.ts
-src/test/render.tsx
-src/test/mocks/
-src/test/fixtures/
-```
+---
 
+# 5. Interfaces Externas
 
-## 4. Criterios de Aceptación y Éxito Cobertura de código (Code Coverage): 
+| Sistema | Propósito |
+|----------|------------|
+| Stripe | Procesamiento de pagos premium |
+| RevenueCat | Gestión de suscripciones |
+| SMTP | Envío de correos electrónicos |
+| YouTube | Videos demostrativos de ejercicios |
+| OpenPanel | Analíticas de uso |
+| Vercel | Despliegue y hosting |
 
+---
 
-## Estrategia de cobertura
-
-### Umbral inicial
-
-Para iniciar sin bloquear el desarrollo por deuda existente:
-
-- Líneas: 70%
-- Statements: 70%
-- Funciones: 70%
-- Branches: 60%
-
-### Meta a mediano plazo
-
-Después de cubrir los módulos críticos:
-
-- Líneas: 80%
-- Statements: 80%
-- Funciones: 80%
-- Branches: 70%
-
-
-
-## 5. Automatización y Reportes Integración Continua (CI):
-### Integración con CI
-
-En GitHub Actions o pipeline equivalente:
-
-```bash
-pnpm lint
-pnpm test:run
-pnpm test:coverage
-pnpm build
-```
-
-
-
-- Bloquear PR si falla `lint`, `test:run` o `build`.
-- Reportar coverage sin bloquear durante la primera fase.
-- Activar bloqueo por coverage cuando los módulos Prioridad 1 estén cubiertos.
-- Ejecutar tests en cada PR.
-- Publicar reporte de coverage.
-- Exigir tests nuevos para cambios en módulos críticos.
-- Revisar umbrales cada sprint hasta llegar a la meta.
-
+> Siguiente página **Plan de Pruebas Unitarias**.
