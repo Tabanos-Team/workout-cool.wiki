@@ -31,7 +31,9 @@ Con el objetivo de garantizar la validez y reproducibilidad de los resultados ob
 La aplicación se encuentra desarrollada bajo una arquitectura basada en Next.js, utilizando TypeScript como lenguaje principal de programación y Prisma ORM como capa de acceso a datos para la comunicación con la base de datos PostgreSQL. Para la validación automatizada del código se empleó el framework Vitest, complementado con la herramienta @vitest/coverage-v8 para la generación de métricas de cobertura.
 
 Las pruebas se ejecutaron localmente sobre un entorno Windows, utilizando los mismos paquetes y dependencias definidos por el proyecto mediante el gestor de paquetes pnpm, garantizando consistencia entre los distintos integrantes del equipo de desarrollo.
-### Configuración del Entorno
+### 2.1 Configuración
+
+- Configuracion de entorno
 
 | Componente | Descripción |
 |------|------|
@@ -45,7 +47,24 @@ Las pruebas se ejecutaron localmente sobre un entorno Windows, utilizando los mi
 |Herramienta de Cobertura | @vitest/coverage-v8 |
 |Gestor de Dependencias | pnpm |
 |Control de Versiones | Git y GitHub |
+- Nevegadores untilzados:
+- Sistemas Operativos Uilizados
+- Herramientas de registro de prubas manuales
+   - Sistema workout-cook
+   - Hojas de calculo de google
+- Heramientas de pruebas tuomatizadas
 
+### 2.2 Limitaciones
+- El acceso a servicios externos (correo electrónico, autenticación de Google) está limitado a lo observable en la interfaz.
+- Las pruebas no incluyen validaciones sobre la infraestructura subyacente (Google App Engine, Google Cloud Datastore).
+- Las correcciones de errores no forman parte del alcance del equipo de pruebas, ya que no se tiene intervención en el código fuente.
+
+
+### 2.3 Estrategia de Método de Prueba Aplicados
+Durante la ejecución de pruebas se aplicaron distintos métodos de validación para asegurar que el sistema se comporte correctamente bajo diferentes condiciones. Estos enfoques permiten evaluar no solo que una funcionalidad funcione, sino que también responda bien ante datos inesperados o situaciones límite. Los principales métodos aplicados fueron:
+- ** Partición de Equivalencia **: se dividieron los posibles datos de entrada en grupos válidos e inválidos para reducir la cantidad de pruebas necesarias sin perder cobertura funcional. Por ejemplo, se probaron diferentes tipos de usuarios (estudiante, instructor, invitado) para ver cómo responde el sistema.
+
+- ** Análisis de Valores Límite **: se probaron valores cercanos a los extremos permitidos, como límites de caracteres en campos de texto, fechas cercanas a hoy 
 
 ### Datos de Prueba
 
