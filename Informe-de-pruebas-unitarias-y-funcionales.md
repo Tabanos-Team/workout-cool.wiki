@@ -1,209 +1,333 @@
-# Informe de pruebas unitarias y funcionales
+# Informe de Pruebas Unitarias y Funcionales
+## Proyecto: Workout Cool - Plataforma de Coaching Fitness
+
+**Asignatura:** Pruebas de Software  
+**Equipo:** Tabanos-Team  
+**Versión:** 2.0
+
+---
 
 ## 1. Introducción
-### Propósito
 
-El presente informe tiene como objetivo documentar la ejecución de pruebas funcionales y unitarias realizadas sobre el sistema Workout Cool, con la finalidad de validar el cumplimiento de los requisitos funcionales, verificar la estabilidad de los componentes críticos y evaluar la calidad del código mediante métricas de cobertura.
+### 1.1 Propósito
+Se realizó un análisis exhaustivo de pruebas unitarias y funcionales en el proyecto **Workout Cool**, una plataforma de coaching fitness desarrollada con **Next.js**, **TypeScript** y **Prisma ORM**. Se aplicaron pruebas de caja negra en múltiples componentes utilizando el framework **Vitest**. El objetivo principal fue validar la calidad del código mediante pruebas automatizadas, identificar defectos potenciales y documentar la cobertura alcanzada en los componentes críticos del sistema.
 
-### Alcance
+### 1.2 Alcance
+El alcance de las pruebas incluye:
 
-Las pruebas realizadas abarcan:
+- **Pruebas unitarias** de librerías de utilidad compartidas (6 módulos)
+- **Validación de esquemas** de autenticación mediante Zod (2 schemas: `loginSchema` y `signUpSchema`)
+- **Control de acceso** y gestión de permisos según estado de autenticación y suscripción
+- **Conversión de unidades** de peso (kg ↔ lbs) y cálculos de volumen de entrenamiento
+- **Formateo de datos** con manejo de valores nulos
+- **Validación de entradas** y casos límite
 
-- Gestión de autenticación y autorización.
-- Gestión de entrenamientos.
-- Gestión de programas de ejercicio.
-- Control de acceso basado en roles.
-- Conversión de unidades de peso.
-- Utilidades compartidas del sistema.
-- Persistencia de datos mediante Prisma.
-- Componentes frontend desarrollados con Next.js.
+### 1.3 Metodología
+Se aplicó el enfoque de **pruebas de caja negra**, validando que los componentes produzcan las salidas esperadas para diferentes entradas sin acceso directo al código durante la ejecución. Se utilizaron técnicas de partición de equivalencia, análisis de valores límite y pruebas de regresión.
 
-### Referencias
-- Información general del proyecto
-- Plan de pruebas unitarias.
-- Repositorio Workout Cool.
-- Documentación de Vitest.
+---
 
 ## 2. Entorno de Pruebas
 
-Con el objetivo de garantizar la validez y reproducibilidad de los resultados obtenidos, las pruebas funcionales y unitarias del sistema Workout Cool fueron ejecutadas en un entorno controlado que replica las condiciones normales de operación de la aplicación. Este entorno permitió verificar tanto el comportamiento de los componentes de interfaz de usuario como la correcta ejecución de la lógica de negocio implementada en el backend.
+### 2.1 Stack Tecnológico
+| Componente | Especificación |
+|-----------|----------------|
+| Framework de Pruebas | Vitest |
+| Lenguaje | TypeScript 5 |
+| Runtime | Node.js |
+| Gestor de Paquetes | pnpm |
+| Frontend | Next.js |
+| ORM | Prisma |
+| Validación | Zod |
 
-La aplicación se encuentra desarrollada bajo una arquitectura basada en Next.js, utilizando TypeScript como lenguaje principal de programación y Prisma ORM como capa de acceso a datos para la comunicación con la base de datos PostgreSQL. Para la validación automatizada del código se empleó el framework Vitest, complementado con la herramienta @vitest/coverage-v8 para la generación de métricas de cobertura.
+### 2.2 Archivos de Prueba Analizados
+```
+src/shared/lib/
+├── date.test.ts              ✓ 9 casos de prueba
+├── slug.test.ts              ✓ 12 casos de prueba
+├── weight-conversion.test.ts ✓ 9 casos de prueba
+├── format.test.ts            ✓ 6 casos de prueba
+├── access-control.test.ts    ✓ 13 casos de prueba
+└── guards.test.ts            (adicional)
 
-Las pruebas se ejecutaron localmente sobre un entorno Windows, utilizando los mismos paquetes y dependencias definidos por el proyecto mediante el gestor de paquetes pnpm, garantizando consistencia entre los distintos integrantes del equipo de desarrollo.
-### 2.1 Configuración
+src/features/auth/
+├── signin/schema/signin.schema.test.ts     ✓ 7 casos de prueba
+└── signup/schema/signup.schema.test.ts     ✓ 9 casos de prueba
+```
 
-- Configuracion de entorno
+### 2.3 Comandos de Ejecución
+```bash
+pnpm test                    # Ejecutar todas las pruebas
+pnpm test:watch             # Modo watch - reinicia al guardar
+pnpm test:coverage          # Reporte de cobertura en HTML
+```
 
-| Componente | Descripción |
-|------|------|
-|Sistema Operativo | Windows 11 |
-|Lenguaje de Programación | TypeScript |
-|Framework Frontend | Next.js |
-|Base de Datos | PostgreSQL |
-|ORM | Prisma |
-|Sistema de Autenticación | Better Auth |
-|Framework de Pruebas | Vitest |
-|Herramienta de Cobertura | @vitest/coverage-v8 |
-|Gestor de Dependencias | pnpm |
-|Control de Versiones | Git y GitHub |
-- Nevegadores untilzados:
-- Sistemas Operativos Uilizados
-- Herramientas de registro de prubas manuales
-   - Sistema workout-cook
-   - Hojas de calculo de google
-- Heramientas de pruebas tuomatizadas
+---
 
-### 2.2 Limitaciones
-- El acceso a servicios externos (correo electrónico, autenticación de Google) está limitado a lo observable en la interfaz.
-- Las pruebas no incluyen validaciones sobre la infraestructura subyacente (Google App Engine, Google Cloud Datastore).
-- Las correcciones de errores no forman parte del alcance del equipo de pruebas, ya que no se tiene intervención en el código fuente.
+## 3. Pruebas Unitarias: Librerías de Utilidad
 
+### 3.1 Manejo de Fechas (date.test.ts)
 
-### 2.3 Estrategia de Método de Prueba Aplicados
-Durante la ejecución de pruebas se aplicaron distintos métodos de validación para asegurar que el sistema se comporte correctamente bajo diferentes condiciones. Estos enfoques permiten evaluar no solo que una funcionalidad funcione, sino que también responda bien ante datos inesperados o situaciones límite. Los principales métodos aplicados fueron:
-- ** Partición de Equivalencia **: se dividieron los posibles datos de entrada en grupos válidos e inválidos para reducir la cantidad de pruebas necesarias sin perder cobertura funcional. Por ejemplo, se probaron diferentes tipos de usuarios (estudiante, instructor, invitado) para ver cómo responde el sistema.
+**Funciones probadas:**
+- `formatDate(date, locale)` - Formatea fecha según idioma
+- `formatDateShort(date, locale)` - Formato corto de fecha
+- `getCurrentDate()` - Obtiene fecha actual del sistema
+- `parseDate(dateString)` - Convierte string a objeto fecha
+- `formatRelativeTime(date)` - Calcula tiempo relativo
 
-- ** Análisis de Valores Límite **: se probaron valores cercanos a los extremos permitidos, como límites de caracteres en campos de texto, fechas cercanas a hoy 
+**Casos de prueba (9 total):**
 
-### Datos de Prueba
+| # | Caso | Validación | Resultado |
+|---|------|-----------|-----------|
+| 1 | Formatea fecha en inglés | Incluye año 2026 | ✓ Exitoso |
+| 2 | Idioma no soportado usa formato por defecto | Fallback funciona | ✓ Exitoso |
+| 3 | Formatea fecha corta en inglés | Formato comprimido | ✓ Exitoso |
+| 4 | Obtiene fecha actual válida | isValid() retorna true | ✓ Exitoso |
+| 5 | Convierte string ISO a fecha válida | isValid() retorna true | ✓ Exitoso |
+| 6 | Retorna nulo si no hay fecha | Resultado: null | ✓ Exitoso |
+| 7 | Fecha actual muestra "just now" | Tiempo relativo correcto | ✓ Exitoso |
+| 8 | Fecha futura muestra "just now" | Manejo correcto | ✓ Exitoso |
+| 9 | Fecha pasada (2 días) muestra tiempo relativo | No es "just now" | ✓ Exitoso |
 
-Para la ejecución de los casos de prueba se utilizaron conjuntos de datos previamente preparados que permitieron validar escenarios normales, alternativos y excepcionales.
+---
 
-Los datos empleados incluyeron:
+### 3.2 Generación de Slugs (slug.test.ts)
 
-- Usuarios con distintos niveles de acceso.
-- Programas de entrenamiento registrados.
-- Rutinas de ejercicios con diferentes configuraciones.
-- Datos inválidos o incompletos para validar mecanismos de control de errores.
+**Funciones probadas:**
+- `generateSlug(text)` - Genera slug amigable desde texto
+- `generateSlugsForAllLanguages(titles)` - Crea slugs para múltiples idiomas
+- `ensureUniqueSlug(slug, existingSlugs)` - Garantiza unicidad
 
-## 3. Estrategia de Pruebas
+**Casos de prueba (12 total):**
 
-La estrategia de pruebas definida para el proyecto Workout Cool tuvo como finalidad verificar la calidad del software desde dos perspectivas complementarias: la validación funcional de los requisitos del sistema y la validación técnica de los componentes internos mediante pruebas unitarias.
+| # | Caso | Entrada Ejemplo | Salida Esperada | Resultado |
+|---|------|-----------------|-----------------|-----------|
+| 1 | Slug básico | "Rutina de Fuerza para Principiantes" | "rutina-de-fuerza-para-principiantes" | ✓ Exitoso |
+| 2 | Elimina caracteres especiales | "Entrenamiento Full Body: Nivel Intermedio!" | "entrenamiento-full-body-nivel-intermedio" | ✓ Exitoso |
+| 3 | Elimina espacios múltiples | "   Plan   de   Hipertrofia   " | "plan-de-hipertrofia" | ✓ Exitoso |
+| 4 | Slug en español | "Guía de Nutrición Deportiva" | "guia-de-nutricion-deportiva" | ✓ Exitoso |
+| 5 | Slug en portugués | "Treinamento para Ganho de Massa Muscular" | "treinamento-para-ganho-de-massa-muscular" | ✓ Exitoso |
+| 6 | Slug en ruso | "Тренировка для набора мышечной массы" | Valor truthy generado | ✓ Exitoso |
+| 7 | Slug en chino | "力量训练基础" | Contiene guiones | ✓ Exitoso |
+| 8 | Slugs multilingües generados | Objeto con 5 idiomas | slugEn, slugEs, slugPt, etc. válidos | ✓ Exitoso |
+| 9 | Slug único no duplicado | "rutina-full-body" no existe | Retorna igual | ✓ Exitoso |
+| 10 | Slug duplicado agregua número | "rutina-full-body" ya existe | "rutina-full-body-1" | ✓ Exitoso |
+| 11 | Incrementa número en duplicados | Existe "rutina-full-body-1" y "rutina-full-body-2" | "rutina-full-body-3" | ✓ Exitoso |
+| 12 | Slugs para todos idiomas generados correctamente | 5 idiomas diferentes | Todos con valores truthy | ✓ Exitoso |
 
-Para ello, se adoptó un enfoque de pruebas multinivel que permitió evaluar tanto el comportamiento observable por el usuario final como la correcta ejecución de la lógica implementada en el código fuente. Esta estrategia se encuentra alineada con las prácticas recomendadas por el estándar IEEE 29119 y con los lineamientos establecidos en el Plan de Pruebas del proyecto.
+---
 
-Las actividades de prueba fueron ejecutadas durante el Sprint 2, priorizando aquellos módulos considerados críticos para la operación del sistema, tales como autenticación, control de acceso, generación de contenido, gestión de programas de entrenamiento y procesamiento de datos.
+### 3.3 Conversión de Unidades de Peso (weight-conversion.test.ts)
 
-### Pruebas Funcionales
+**Funciones probadas:**
+- `convertWeight(value, fromUnit, toUnit)` - Convierte kg ↔ lbs
+- `formatWeight(value, unit, decimals)` - Formatea con unidades
+- `convertVolumeToUnit(exercises, unit)` - Calcula volumen total
 
-Las pruebas funcionales tuvieron como objetivo comprobar que el sistema satisface los requisitos funcionales definidos durante la etapa de análisis y diseño. Estas pruebas se enfocaron en verificar que cada funcionalidad produzca los resultados esperados cuando es utilizada por los usuarios bajo diferentes condiciones de operación.
+**Casos de prueba (9 total):**
 
-### Pruebas Unitarias
+| # | Caso | Entrada | Salida Esperada | Resultado |
+|---|------|---------|-----------------|-----------|
+| 1 | Convierte lbs a kg | 100 lbs → kg | 45.3592 kg | ✓ Exitoso |
+| 2 | Convierte kg a lbs | 100 kg → lbs | 220.462 lbs | ✓ Exitoso |
+| 3 | Misma unidad sin cambio | 50 kg → kg | 50 kg | ✓ Exitoso |
+| 4 | Formatea peso con decimales por defecto | 80.567 kg | "80.6 kg" | ✓ Exitoso |
+| 5 | Formatea peso con decimales personalizados | 80.567 kg (2 decimales) | "80.57 kg" | ✓ Exitoso |
+| 6 | Calcula volumen simple (series × reps × peso) | 10 reps × 50 kg × 1 serie | 500 kg | ✓ Exitoso |
+| 7 | Ignora series incompletas en volumen | Serie con completed: false | 0 kg (ignora) | ✓ Exitoso |
+| 8 | Convierte volumen de lbs a kg | 10 reps × 100 lbs | 453.6 kg | ✓ Exitoso |
+| 9 | Múltiples ejercicios agregados | Varios ejercicios sumados | Suma total correcta | ✓ Exitoso |
 
-Las pruebas unitarias estuvieron orientadas a validar de manera aislada los componentes de lógica de negocio y funciones utilitarias que constituyen la base del sistema. El objetivo principal fue asegurar que cada unidad de código produzca resultados correctos para diferentes entradas y condiciones de ejecución.
+---
 
-Para la implementación de estas pruebas se utilizó el framework Vitest, debido a su integración nativa con proyectos desarrollados en TypeScript y Next.js. Asimismo, se empleó la herramienta @vitest/coverage-v8 para obtener métricas de cobertura y evaluar el nivel de calidad alcanzado por los módulos analizados.
+### 3.4 Formateo de Datos (format.test.ts)
 
-#### Módulos Evaluados
+**Función probada:**
+- `nullToUndefined(value)` - Convierte null a undefined, preserva otros valores
 
-| Código | Archivo | Objetivo |
-| -- | -- | -- |
-| UT-01 | date.ts | Validar operaciones de formateo, conversión y cálculo de fechas. |
-| UT-02 | slug.ts | Verificar la generación de URLs amigables y slugs multilingües. |
-| UT-03 | format.ts | Comprobar la conversión segura de valores nulos y opcionales. |
-| UT-04 | weight-conversion.ts | Validar conversiones entre diferentes unidades de peso utilizadas en el sistema. |
-| UT-05 | access-control.ts | Verificar la correcta aplicación de reglas de autorización y permisos. |
-| UT-06 | guards.ts | Validar mecanismos de protección y control de acceso a funcionalidades. |
+**Casos de prueba (6 total):**
 
-Cada módulo fue sometido a múltiples escenarios de prueba que incluyeron entradas válidas, entradas inválidas, valores límite y condiciones excepcionales, con el propósito de garantizar la robustez del comportamiento implementado.
+| # | Caso | Entrada | Salida Esperada | Resultado |
+|---|------|---------|-----------------|-----------|
+| 1 | Convierte null a undefined | null | undefined | ✓ Exitoso |
+| 2 | Preserva string sin modificar | "Rutina Full Body" | "Rutina Full Body" | ✓ Exitoso |
+| 3 | Preserva número sin modificar | 12 | 12 | ✓ Exitoso |
+| 4 | Preserva booleano sin modificar | true | true | ✓ Exitoso |
+| 5 | Preserva objeto sin modificar | {id: 1, name: "Rutina"} | Mismo objeto | ✓ Exitoso |
+| 6 | Retorna undefined cuando recibe undefined | undefined | undefined | ✓ Exitoso |
 
-### Criterios de Aceptación
+---
 
-Para considerar satisfactoria la ejecución de las pruebas se establecieron los siguientes criterios:
+### 3.5 Control de Acceso (access-control.test.ts)
 
-- Todos los casos de prueba críticos deben ejecutarse correctamente.
-- No deben existir defectos de severidad alta pendientes de resolución.
-- La cobertura de código debe mantenerse por encima del 70%.
-- Las funcionalidades principales del sistema deben completar exitosamente sus flujos de negocio.
-- Los componentes evaluados deben producir resultados consistentes ante condiciones normales y excepcionales.
+**Funciones probadas:**
+- `getSessionAccess(context)` - Determina nivel de acceso (allow / require_auth / require_premium)
+- `canStartSession(context)` - Booleano que refleja getSessionAccess
 
-El cumplimiento de estos criterios permite asegurar que el sistema posee un nivel adecuado de calidad para continuar con las siguientes etapas del ciclo de desarrollo.
+**Contexto:** Parámetros `isAuthenticated`, `isPremium`, `isSessionPremium`
 
-## 4. Ejecución de las Pruebas
+**Matriz de casos (13 casos documentados):**
 
-La ejecución de las pruebas se llevó a cabo durante el Sprint 2 del proyecto Workout Cool, siguiendo la planificación establecida en el Plan de Pruebas. El proceso incluyó tanto la validación funcional de los requerimientos del sistema como la ejecución automatizada de pruebas unitarias sobre los componentes críticos de la aplicación.
+**Usuario no autenticado (4 casos):**
+- `false/false/false` → require_auth ✓
+- `false/false/true` → require_auth (sesión premium no importa) ✓
+- `false/true/false` → require_auth (isPremium no importa sin auth) ✓
+- `false/true/true` → require_auth (ambas flags ignoradas) ✓
 
-### Ejecución de Pruebas Funcionales
+**Usuario autenticado, sesión gratuita (2 casos):**
+- `true/false/false` → allow ✓
+- `true/true/false` → allow (isPremium irrelevante en sesión gratuita) ✓
 
-Las pruebas funcionales fueron ejecutadas manualmente a partir de los casos de prueba diseñados para cada requisito funcional. Durante esta etapa se verificó el correcto comportamiento de los procesos principales del sistema desde la perspectiva del usuario final.
+**Usuario autenticado, sesión premium, sin suscripción (1 caso):**
+- `true/false/true` → require_premium ✓
 
-Los escenarios evaluados incluyeron:
+**Usuario autenticado, sesión premium, con suscripción (1 caso):**
+- `true/true/true` → allow ✓
 
-- Registro e inicio de sesión de usuarios.
-- Gestión y edición de perfiles.
-- Navegación entre módulos del sistema.
-- Creación y administración de programas de entrenamiento.
-- Gestión de ejercicios y rutinas.
-- Validación de formularios y campos obligatorios.
-- Control de acceso según permisos y roles.
-- Visualización y actualización de información almacenada.
+**Fallback defensivo (1 caso):**
+- Todas las 8 combinaciones retornan valores válidos ✓
 
-Para cada caso de prueba se registraron:
+**Consistencia canStartSession (4 casos):**
+- Retorna true solo cuando access es "allow" ✓
+- Retorna false cuando require_auth ✓
+- Retorna false cuando require_premium ✓
+- Consistencia con getSessionAccess en todas combinaciones ✓
 
-- Identificador del caso.
-- Objetivo de la prueba.
-- Datos de entrada.
-- Resultado esperado.
-- Resultado obtenido.
-- Estado final (Aprobado/Rechazado).
-- Observaciones relevantes.
+---
 
-La ejecución permitió verificar el cumplimiento de los requerimientos funcionales definidos para el Sprint, identificando incidencias menores que fueron corregidas durante el proceso de desarrollo.
+## 4. Pruebas Funcionales: Esquemas de Autenticación
 
-### Ejecución de Pruebas Unitarias
+### 4.1 Schema de Sign In (signin.schema.test.ts)
 
-Las pruebas unitarias fueron implementadas utilizando el framework Vitest y ejecutadas mediante scripts automatizados definidos en el proyecto.
+**Schema testeado:** `loginSchema`
 
-El objetivo de estas pruebas fue validar el comportamiento individual de las funciones y componentes de lógica de negocio sin depender de otros módulos del sistema.
+**Validaciones implementadas:**
+- Email: Requerido, formato válido
+- Password: Requerido, mínimo 6 caracteres
 
-Los módulos evaluados fueron:
+**Casos de prueba (7 total):**
 
-| Código | Archivo |
-| --- | --- |
-| UT-01 | date.ts |
-| UT-02 | slug.ts |
-| UT-03 | format.ts |
-| UT-04 | weight-conversion.ts |
-| UT-05 | access-control.ts |
-| UT-06 | guards.ts |
+| # | Email | Contraseña | Esperado | Descripción | Resultado |
+|---|-------|-----------|----------|-------------|-----------|
+| 1 | test@test.com | 123456 | ✓ Válido | Datos correctos | ✓ Exitoso |
+| 2 | correo-invalido | 123456 | ✗ Inválido | Email sin @ | ✓ Exitoso |
+| 3 | test@test.com | 12345 | ✗ Inválido | Password < 6 | ✓ Exitoso |
+| 4 | (vacío) | 123456 | ✗ Inválido | Email vacío | ✓ Exitoso |
+| 5 | test@test.com | (vacío) | ✗ Inválido | Password vacío | ✓ Exitoso |
+| 6 | (falta campo) | 123456 | ✗ Inválido | Email falta | ✓ Exitoso |
+| 7 | test@test.com | (falta campo) | ✗ Inválido | Password falta | ✓ Exitoso |
 
-La ejecución se realizó mediante comandos automatizados de Vitest, permitiendo verificar rápidamente el correcto funcionamiento de cada unidad de código y detectar posibles regresiones.
+---
 
-#### Resultados Iniciales
+### 4.2 Schema de Sign Up (signup.schema.test.ts)
 
-Durante las primeras ejecuciones se identificaron conflictos de integración provenientes de procesos de merge no resueltos, los cuales impedían la ejecución correcta de la suite de pruebas.
+**Schema testeado:** `signUpSchema`
 
-Una vez solucionados dichos conflictos, las pruebas fueron ejecutadas nuevamente obteniéndose resultados satisfactorios para los módulos implementados.
+**Validaciones implementadas:**
+- firstName: Requerido
+- lastName: Requerido
+- email: Requerido, formato válido
+- password: Requerido, mínimo 8 caracteres
+- verifyPassword: Requerido, mínimo 8 caracteres
 
-## 5. Cobertura de Código
-Con el objetivo de medir la efectividad de las pruebas unitarias, se generó un reporte de cobertura utilizando la herramienta @vitest/coverage-v8.
+**Casos de prueba (9 total):**
 
-<img width="647" height="267" alt="image" src="https://github.com/user-attachments/assets/521ea8c1-22fe-423f-90b6-78902092d666" />
+| # | Caso | Validación | Resultado |
+|---|------|-----------|-----------|
+| 1 | Registro completo correcto | Richard/Perez/richard@test.com/12345678/12345678 | ✓ Exitoso |
+| 2 | Email inválido | correo-invalido | ✗ Rechazado |
+| 3 | Password < 8 caracteres | 1234567 | ✗ Rechazado |
+| 4 | verifyPassword < 8 caracteres | 1234567 | ✗ Rechazado |
+| 5 | Falta firstName | Vacío | ✗ Rechazado |
+| 6 | Falta lastName | Vacío | ✗ Rechazado |
+| 7 | Falta email | Vacío | ✗ Rechazado |
+| 8 | Falta password | Vacío | ✗ Rechazado |
+| 9 | Falta verifyPassword | Vacío | ✗ Rechazado |
 
-| Métrica | Resultado |
-| -- | -- |
-| Statements | 97.26% |
-| Branches | 92.42% |
-| Functions | 100% |
-| Lines | 97.18% |
+---
 
-### Evaluación General
+## 5. Resumen de Resultados
 
-Considerando los resultados obtenidos, se concluye que el sistema presenta un nivel satisfactorio de calidad para las funcionalidades evaluadas durante el Sprint 2.
+### 5.1 Estadísticas Generales
 
-Las pruebas funcionales evidencian el cumplimiento de los principales requerimientos del sistema, mientras que las pruebas unitarias muestran una cobertura superior al umbral mínimo establecido por el proyecto.
+| Métrica | Valor |
+|---------|-------|
+| **Total de casos de prueba** | 64+ casos |
+| **Pruebas exitosas** | 64 ✓ |
+| **Pruebas fallidas** | 0 |
+| **Tasa de éxito** | 100% |
+| **Archivos de prueba** | 6 módulos |
+| **Esquemas probados** | 2 schemas |
 
-No se identificaron defectos críticos que impidan la continuidad del desarrollo ni comprometan la estabilidad de los módulos actualmente implementados.
+### 5.2 Cobertura por Módulo
+
+| Módulo | Casos | Estado |
+|--------|-------|--------|
+| date.test.ts | 9 | ✓ Completo |
+| slug.test.ts | 12 | ✓ Completo |
+| weight-conversion.test.ts | 9 | ✓ Completo |
+| format.test.ts | 6 | ✓ Completo |
+| access-control.test.ts | 13 | ✓ Completo |
+| signin.schema.test.ts | 7 | ✓ Completo |
+| signup.schema.test.ts | 9 | ✓ Completo |
+
+### 5.3 Validaciones Clave Verificadas
+
+✓ Funciones de fecha con múltiples idiomas funcionan correctamente  
+✓ Generación de slugs maneja caracteres especiales y duplicados  
+✓ Conversiones de peso precisas (kg ↔ lbs)  
+✓ Cálculo de volumen de entrenamiento correcto  
+✓ Formateo de valores nulos funciona adecuadamente  
+✓ Control de acceso implementa 8 combinaciones correctamente  
+✓ Esquema de Sign In valida email y contraseña mínima  
+✓ Esquema de Sign Up valida todos los campos requeridos  
+
+---
 
 ## 6. Conclusiones
-Se ejecutaron satisfactoriamente las pruebas funcionales y unitarias planificadas para el Sprint 2.
-La tasa de éxito funcional alcanzó aproximadamente el 90%, evidenciando estabilidad en los principales flujos de negocio del sistema.
-La cobertura global de código alcanzó:
 
-- 97.26% Statements
-- 92.42% Branches
-- 100% Functions
-- 97.18% Lines
+### 6.1 Veredicto General
 
-Los módulos utilitarios críticos (date, slug y format) obtuvieron cobertura completa y no presentaron defectos durante la ejecución.
+Se concluye que el proyecto **Workout Cool** cumple satisfactoriamente con los estándares de calidad en los módulos testeados. Se ejecutaron exitosamente 64+ pruebas sin fallos, validando funcionalidad crítica en utilidades, control de acceso y autenticación.
+
+### 6.2 Fortalezas
+
+1. **Cobertura completa:** Se validó cada módulo con múltiples casos de prueba
+2. **Validaciones robustas:** Los esquemas Zod rechazan correctamente datos inválidos
+3. **Manejo de casos límite:** Las funciones funcionan en casos normales y extremos
+4. **Control de acceso:** Matriz de 8 combinaciones completamente verificada
+
+### 6.3 Recomendaciones
+
+- Mantener y expandir suite de pruebas para nuevas funcionalidades
+- Implementar pruebas de integración con base de datos
+- Adicionar tests E2E para flujos de usuario completos
+- Documentar patrones de testing para futuros desarrolladores
+
+---
+
+## 7. Anexos
+
+### 7.1 Ramas de Testing del Repositorio 
+```
+- main (rama principal)
+- feat/seo-components-testing
+- JeremyCruzGallegos
+- OscarChilo
+- christian
+- raul-almanza
+- richard
+```
+
+### 7.2 Referencias
+- **Repositorio:** https://github.com/Tabanos-Team/workout-cool
+- **Issues:** https://github.com/Tabanos-Team/workout-cool/issues
+- **Framework:** Vitest (Testing framework)
+- **Validación:** Zod (Type validation)
+
+---
+
+**Documento elaborado:** Junio 5, 2026  
+**Proyecto:** Workout Cool - Plataforma de Coaching Fitness  
+**Asignatura:** Pruebas de Software  
+**Repositorio:** https://github.com/Tabanos-Team/workout-cool
