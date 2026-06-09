@@ -85,6 +85,11 @@ pnpm test:coverage          # Reporte de cobertura en HTML
 ```
 
 ---
+### 2.4 Navegadorres Utilizados
+- Google Chrome: fue el navegador principal por su alto rendimiento y uso generalizado.
+### 2.5 Sistema Operativo
+ - Linux : la distribución  Fedora Workstation 42 
+ - Windows 11 Home Single Language:  utilizado en computadoras modernas de uso doméstico.
 
 ## 3. Resultados Generales
 
@@ -253,31 +258,9 @@ pnpm test:coverage          # Reporte de cobertura en HTML
 
 ---
 
-## 4. Pruebas Funcionales: Esquemas de Autenticación
+## 5. Pruebas Funcionales: Esquemas de Autenticación
 
-### 4.1 Schema de Sign In (signin.schema.test.ts)
-
-**Schema testeado:** `loginSchema`
-
-**Validaciones implementadas:**
-- Email: Requerido, formato válido
-- Password: Requerido, mínimo 6 caracteres
-
-**Casos de prueba (7 total):**
-
-| # | Email | Contraseña | Esperado | Descripción | Resultado |
-|---|-------|-----------|----------|-------------|-----------|
-| 1 | test@test.com | 123456 | ✓ Válido | Datos correctos | ✓ Exitoso |
-| 2 | correo-invalido | 123456 | ✗ Inválido | Email sin @ | ✓ Exitoso |
-| 3 | test@test.com | 12345 | ✗ Inválido | Password < 6 | ✓ Exitoso |
-| 4 | (vacío) | 123456 | ✗ Inválido | Email vacío | ✓ Exitoso |
-| 5 | test@test.com | (vacío) | ✗ Inválido | Password vacío | ✓ Exitoso |
-| 6 | (falta campo) | 123456 | ✗ Inválido | Email falta | ✓ Exitoso |
-| 7 | test@test.com | (falta campo) | ✗ Inválido | Password falta | ✓ Exitoso |
-
----
-
-### 4.2 Schema de Sign Up (signup.schema.test.ts)
+### 5.1 Schema de Sign Up (signup.schema.test.ts)
 
 **Schema testeado:** `signUpSchema`
 
@@ -288,19 +271,39 @@ pnpm test:coverage          # Reporte de cobertura en HTML
 - password: Requerido, mínimo 8 caracteres
 - verifyPassword: Requerido, mínimo 8 caracteres
 
-**Casos de prueba (9 total):**
+**Casos de prueba (13 total):**
 
-| # | Caso | Validación | Resultado |
-|---|------|-----------|-----------|
-| 1 | Registro completo correcto | Richard/Perez/richard@test.com/12345678/12345678 | ✓ Exitoso |
-| 2 | Email inválido | correo-invalido | ✗ Rechazado |
-| 3 | Password < 8 caracteres | 1234567 | ✗ Rechazado |
-| 4 | verifyPassword < 8 caracteres | 1234567 | ✗ Rechazado |
-| 5 | Falta firstName | Vacío | ✗ Rechazado |
-| 6 | Falta lastName | Vacío | ✗ Rechazado |
-| 7 | Falta email | Vacío | ✗ Rechazado |
-| 8 | Falta password | Vacío | ✗ Rechazado |
-| 9 | Falta verifyPassword | Vacío | ✗ Rechazado |
+| #ID | Tipo de Prueba | Título | Descripción | Precondiciones | Datos de Prueba | Pasos | Resultado Esperado | Status | Prioridad | Etiqueta | Evidencia | Resultado Obtenido |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| 1 | PE-01 | Verificar que se pueda registrar al sistema utilizando todos los datos requeridos por el formulario | Registrar en el sistema con todos los datos requeridos | Completar los datos del formulario de registrarse | **Nombre:** richard<br>**Apellido:** condo<br>**Email:** czrichardz@gmail.com<br>**Contraseña:** 12345678<br>**Verificar contraseña:** 12345678 | 1. Completar el formulario.<br>2. Dar clic en enviar. | Registrar exitosamente al usuario | ✓ Exitoso | Crítica | Registro usuario | <a href="https://github.com/user-attachments/assets/2b58cf06-732f-489d-8af5-35bd266ccf5c" target="_blank"><img src="https://github.com/user-attachments/assets/2b58cf06-732f-489d-8af5-35bd266ccf5c" width="180" alt="Evidencia"></a><br><sub>(Clic para ampliar)</sub> | Usuario registrado con éxito |
+| 2| PE-02 |Verificar que NO se pueda registrar en el  sistema utilizando un email invalido | Registrar en el sistema  con email invalido sin el @.| Completar los datos del formulario de registrarse | **Nombre:** richard<br>**Apellido:** condo<br>**Email:** czrichardzgmail.com<br>**Contraseña:** 12345678<br>**Verificar contraseña:** 12345678 | 1. Completar el formulario.<br>2. Dar clic en enviar. | Registrar exitosamente al usuario | ✓ Exitoso | Crítica | Registro usuario | <a href="https://github.com/user-attachments/assets/480c3431-f637-4f9f-a6de-041698a1a530" target="_blank"><img width="180" alt="Image" src="https://github.com/user-attachments/assets/480c3431-f637-4f9f-a6de-041698a1a530" /></a><br><sub>(Clic para ampliar)</sub> | Mostrar mensaje de email invalido |
+| 3| PE-03 |Verificar que NO se pueda registrar en el  sistema utilizando un contraseña menor a 8 caracteres | Registrarse con una contraseña menor a 8 caracteres| Completar los datos del formulario de registrarse | **Nombre:** richard<br>**Apellido:** condo<br>**Email:** czrichardz@gmail.com<br>**Contraseña:** 1234567<br>**Verificar contraseña:** 1234567 | 1. Completar el formulario.<br>2. Dar clic en enviar. | Registrar exitosamente al usuario | ✓ Exitoso | Alta | Registro usuario | <a href="https://github.com/user-attachments/assets/a2f90a82-7975-40b6-bc15-30f699184037" target="_blank"><img width="180" alt="Image" src="https://github.com/user-attachments/assets/a2f90a82-7975-40b6-bc15-30f699184037" /></a><br><sub>(Clic para ampliar)</sub> | Muestra mensaje de que la contraseña debe teren al menos  8 carateres  |
+| 4| PE-04 |Verificar que  se pueda registrar en el sistema con el apellido vacio| Registrarse con el campod el apellido vacio| Completar los datos del formulario de registrarse | **Nombre:** richard<br>**Apellido:** <br>**Email:** jefe@gmail.com<br>**Contraseña:** 12345678<br>**Verificar contraseña:** 12345678 | 1. Completar el formulario.<br>2. Dar clic en enviar. | Registrar exitosamente al usuario | ✓ Exitoso | Alta | Registro usuario | <a href="https://github.com/user-attachments/assets/00e0daa6-80f3-4907-af8d-33f537a39192" target="_blank"><img width="180" alt="Image" src="https://github.com/user-attachments/assets/00e0daa6-80f3-4907-af8d-33f537a39192" /></a><br><sub>(Clic para ampliar)</sub> |Registra exitosamente al usuario  |
+| 5| PE-05 |Verificar que se pueda registrar el usuario en el sistema con el nombre vacio | Registrarse con el campo de nombre  y apellido vacio| Completar los datos del formulario de registrarse | **Nombre:** <br>**Apellido:** condo<br>**Email:** user@gmail.com<br>**Contraseña:** 12345678<br>**Verificar contraseña:** 12345678 | 1. Completar el formulario.<br>2. Dar clic en enviar. | Registrar exitosamente al usuario | ✓ Exitoso | Alta | Registro usuario | <a href="https://github.com/user-attachments/assets/bb0cac4d-9141-4f9c-bcf5-3a28063baf57" target="_blank"><img width="180"  alt="Image" src="https://github.com/user-attachments/assets/bb0cac4d-9141-4f9c-bcf5-3a28063baf57" /></a><br><sub>(Clic para ampliar)</sub> | Registra exitosamente al usuario |
+| 6| PE-06 |Verificar que NO se pueda registrar el usuario en el sistema con el nombre y apellido vacio | Registrarse con el campo de nombre  y apellido vacio| Completar los datos del formulario de registrarse | **Nombre:** <br>**Apellido:** <br>**Email:** vacio@gmail.com<br>**Contraseña:** 12345678<br>**Verificar contraseña:** 12345678 | 1. Completar el formulario.<br>2. Dar clic en enviar. | Mostrar un mensaje de completar el campo vacios | ✓ Exitoso | Alta | Registro usuario | <a href="https://github.com/user-attachments/assets/01c35b00-90d9-4d50-83c5-21d7c93d658b" target="_blank"><img width="180"  alt="Image" src="https://github.com/user-attachments/assets/01c35b00-90d9-4d50-83c5-21d7c93d658b" /></a><br><sub>(Clic para ampliar)</sub> | Mensaje de completar campos requeridos|
+| 7| PE-07 |Verificar que NO se pueda registrar el usuario en el sistema con el nombre con caractes especiaels como nombre | Registrarse con el campo de nombre  con caracteres especiales y apellido vacio| Completar los datos del formulario de registrarse | **Nombre:** %20%<br>**Apellido:** <br>**Email:** especial@gmail.com<br>**Contraseña:** 12345678<br>**Verificar contraseña:** 12345678 | 1. Completar el formulario.<br>2. Dar click en enviar. | Mostrar un mensaje de completar el campo vacios | ✓ Exitoso | Alta | Registro usuario | <a href="https://github.com/user-attachments/assets/d3f8bc04-86f4-4cbb-8c3d-86190aa0f963" target="_blank"><img width="180" alt="Image" src="https://github.com/user-attachments/assets/d3f8bc04-86f4-4cbb-8c3d-86190aa0f963" /></a><br><sub>(Clic para ampliar)</sub> | Mensaje de completar campos requeridos|
+| 8| AVL-01 |Verificar que NO se pueda registrar en el  sistema utilizando un contraseña menor a 8 caracteres| Registrarse con una contraseña menor a 8 caracteres| Completar los datos del formulario de registrarse | **Nombre:**pedro <br>**Apellido:**pica <br>**Email:** pedro@gmail.com<br>**Contraseña:** 1234567<br>**Verificar contraseña:** 1234567 | 1. Completar el formulario.<br>2. Dar clic en enviar. | Mostrar mensaje de cotraseña invalida | ✓ Exitoso | Alta | Registro usuario | <a href="https://github.com/user-attachments/assets/1cf83a02-665b-4ef6-bc03-d27d672bad76" target="_blank"><img width="180" alt="Image" src="https://github.com/user-attachments/assets/1cf83a02-665b-4ef6-bc03-d27d672bad76" /></a><br><sub>(Clic para ampliar)</sub> | Muestra mensaje de que la contraseña debe tener almenos de 8 carateres |
+| 9| AVL-02 |Verificar que SI se pueda registrar en el  sistema utilizando un contraseña igual a 8 caracteres| Registrarse con una contraseña igual a 8 caracteres| Completar los datos del formulario de registrarse | **Nombre:** jesus <br>**Apellido:**condo <br>**Email:** jesus@gmail.com<br>**Contraseña:** 12345678<br>**Verificar contraseña:** 12345678 | 1. Completar el formulario.<br>2. Dar clic en enviar. | Usuario registrado exitosamente | ✓ Exitoso | Alta | Registro usuario | <a href="https://github.com/user-attachments/assets/a506b3fb-9685-4d0c-8381-6a4f8cfa3821" target="_blank"><img width="180"  alt="Image" src="https://github.com/user-attachments/assets/a506b3fb-9685-4d0c-8381-6a4f8cfa3821" /></a><br><sub>(Clic para ampliar)</sub> |Usuario registrado exitosamente|
+| 10| AVL-03 |Verificar que SI se pueda registrar en el  sistema utilizando un contraseña mayor a 8 caracteres|Registrarse con una contraseña mayor a 8 caracteres| Completar los datos del formulario de registrarse | **Nombre:** nueve <br>**Apellido:**condo <br>**Email:** nueve@gmail.com<br>**Contraseña:** 123456789<br>**Verificar contraseña:** 123456789 | 1. Completar el formulario.<br>2. Dar clic en enviar. | Usuario registrado exitosamente | ✓ Exitoso | Alta | Registro usuario | <a href="https://github.com/user-attachments/assets/9386203f-a880-4285-9927-8dd430bde2a0" target="_blank"><img width="180" alt="Image" src="https://github.com/user-attachments/assets/9386203f-a880-4285-9927-8dd430bde2a0" /></a><br><sub>(Clic para ampliar)</sub> |Usuario registrado exitosamente|
+| 11| AVL-04 |Verificar que NO se pueda registrar en el  sistema utilizando "" como nombre y vacio de apellido|| Completar los datos del formulario de registrarse | **Nombre:** "" <br>**Apellido:**<br>**Email:** cadena@gmail.com<br>**Contraseña:** 12345678<br>**Verificar contraseña:** 12345678 | 1. Completar el formulario.<br>2. Dar clic en enviar. | Mostrar mensaje de campos requeridos nombre y apellido | ✓ Exitoso | Alta | Registro usuario | <a href="https://github.com/user-attachments/assets/eedc81d7-c9eb-45af-92f6-c40997cc4736" target="_blank"><img width="180" alt="Image" src="https://github.com/user-attachments/assets/eedc81d7-c9eb-45af-92f6-c40997cc4736" /></a><br><sub>(Clic para ampliar)</sub> |Muestra mensaje de que debe compeltar el campo nombre y apellido|
+| 12| AVL-05 |Verificar que NO se pueda registrar en el  sistema utilizando un solo un caracter como nombre y apellido vacio|Registrarse usando  un caracter  como nombre de usuario y apellido vacio| Completar los datos del formulario de registrarse | **Nombre:** a<br>**Apellido:**<br>**Email:** a@gmail.com<br>**Contraseña:** 12345678<br>**Verificar contraseña:** 12345678 | 1. Completar el formulario.<br>2. Dar clic en enviar. | Mostrar mensaje de que el nombre debe tener mas de 1 carater | x Fallido | Alta | Registro usuario | <a href="https://github.com/user-attachments/assets/dc9c0400-85b6-43ee-85a6-f06c15d962de" target="_blank"><img width="180"alt="Image" src="https://github.com/user-attachments/assets/dc9c0400-85b6-43ee-85a6-f06c15d962de" /></a><br><sub>(Clic para ampliar)</sub> |Registra al usuario sin validar la longitud de nombre|
+| 13| AVL-06 |Verificar que SI se pueda registrar en el  sistema utilizando un  2 caracteres como nombre y apellido vacio|Registrarse usando  2 caracteres como nombre de usuario y apellido vacio| Completar los datos del formulario de registrarse | **Nombre:** ab <br>**Apellido:** <br>**Email:** ab@gmail.com<br>**Contraseña:** 12345678<br>**Verificar contraseña:** 12345678 | 1. Completar el formulario.<br>2. Dar clic en enviar. | Registra al usuario | x Fallido | Alta | Registro usuario | <a href="https://github.com/user-attachments/assets/2bf549f6-2f30-4a7f-88fa-b903eec651a2" target="_blank"><img width="180" alt="Image" src="https://github.com/user-attachments/assets/2bf549f6-2f30-4a7f-88fa-b903eec651a2" /></a><br><sub>(Clic para ampliar)</sub> |Registra al usaurio|
+---
+### 5.2 Schema de Sign In (signin.schema.test.ts)
+
+**Schema testeado:** `loginSchema`
+
+**Validaciones implementadas:**
+- Email: Requerido, formato válido
+- Password: Requerido, mínimo 6 caracteres
+
+**Casos de prueba (13 total):**
+
+
+| #ID | Tipo de Prueba | Título | Descripción | Precondiciones | Datos de Prueba | Pasos | Resultado Esperado | Status | Prioridad | Etiqueta | Evidencia | Resultado Obtenido |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+
+| 1| AVL-06 |Verificar que SI se pueda registrar en el  sistema utilizando un  2 caracteres como nombre y apellido vacio|Registrarse usando  2 caracteres como nombre de usuario y apellido vacio| Completar los datos del formulario de registrarse | **Nombre:** ab <br>**Apellido:** <br>**Email:** ab@gmail.com<br>**Contraseña:** 12345678<br>**Verificar contraseña:** 12345678 | 1. Completar el formulario.<br>2. Dar clic en enviar. | Registra al usuario | x Fallido | Alta | Registro usuario | <a href="https://github.com/user-attachments/assets/2bf549f6-2f30-4a7f-88fa-b903eec651a2" target="_blank"><img width="180" alt="Image" src="https://github.com/user-attachments/assets/2bf549f6-2f30-4a7f-88fa-b903eec651a2" /></a><br><sub>(Clic para ampliar)</sub> |Registra al usaurio|
 
 ---
 
