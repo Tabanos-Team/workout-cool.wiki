@@ -192,6 +192,14 @@ pnpm test:coverage          # Reporte de cobertura en HTML
 - `hasActivePremium(profile, subscriptions)` - Resuelve estado premium directo o suscripción activa
 - `getSetDisplayValue(set)` - Renderiza descripción formateada según tipo de series (`REPS`, `TIME`, `BODYWEIGHT`)
 
+### 4.8 Analisis de Cobertura
+<html>
+<body>
+<!--StartFragment--><p data-start="180" data-end="440">La cobertura de código se evaluó mediante la herramienta <strong data-start="237" data-end="247">Vitest</strong> utilizando el proveedor de cobertura <strong data-start="285" data-end="291">V8</strong>, con el objetivo de medir el nivel de validación alcanzado por las pruebas unitarias implementadas en los módulos críticos del sistema Workout Cool.</p>
+<p data-start="442" data-end="676">La ejecución de la suite de pruebas produjo un total de <strong data-start="498" data-end="558">70 pruebas exitosas distribuidas en 8 archivos de prueba</strong>, sin registrarse errores ni fallos durante la ejecución. Los resultados generales de cobertura fueron los siguientes:</p>
+
+<img width="685" height="545" alt="image" src="https://github.com/user-attachments/assets/fbf52d56-a210-4db7-a927-5f5cb6b43f35" />
+
 ---
 
 ## 5. Pruebas Funcionales: Esquemas de Autenticación e Interacciones
