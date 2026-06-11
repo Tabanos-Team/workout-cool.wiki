@@ -235,6 +235,9 @@ pnpm test:coverage          # Reporte de cobertura en HTML
 | #ID Caso de Prueba Asociado | PE-01 | PE-02 | PE-03 | PE-04 | PE-05 | PE-06 | PE-07 | AVL-01 | AVL-02 | AVL-04 | AVL-05 |
 
 ---
+#### Transicion de Estados
+<img width="617" height="762" alt="Image" src="https://github.com/user-attachments/assets/119837aa-c485-49f8-9979-e3b183b9c8d5" />
+
 
 ### 5.2 Schema de Sign In - Richard Condo (signin.schema.test.ts)
 **Schema testeado:** `loginSchema`
