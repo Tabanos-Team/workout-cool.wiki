@@ -122,8 +122,8 @@ pnpm test:coverage          # Reporte de cobertura en HTML
 
 | Categoría | Cantidad | Estado |
 |-----------|----------|--------|
-| Total de pruebas ejecutadas | 244 | ✓ |
-| Pruebas exitosas | 244 | ✓ |
+| Total de pruebas ejecutadas | 221 | ✓ |
+| Pruebas exitosas | 221 | ✓ |
 | Pruebas fallidas | 0 | ✓ |
 | Tasa de éxito | 100% | ✓ |
 
@@ -637,8 +637,8 @@ src/components/seo/__tests__/
 ### 9.5 Estadísticas Finales
 
 **Total General:**
-- Total de pruebas: **244**
-- Pruebas exitosas: **244**
+- Total de pruebas: **221**
+- Pruebas exitosas: **221**
 - Pruebas fallidas: **0**
 - Tasa de éxito: **100%**
 
@@ -654,7 +654,7 @@ src/components/seo/__tests__/
 - Pruebas fallidas: **0**
 - Tasa de éxito: **100%**
 - Cobertura Statements: **97.26%** (en módulos base)
-- Cobertura SEO: **100%** (en componentes SEO)
+- Cobertura SEO: **94.78%** (en componentes SEO)
 
 ---
 
