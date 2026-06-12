@@ -201,8 +201,9 @@ pnpm test:coverage          # Reporte de cobertura en HTML
 <!--StartFragment--><p data-start="180" data-end="440">La cobertura de código se evaluó mediante la herramienta <strong data-start="237" data-end="247">Vitest</strong> utilizando el proveedor de cobertura <strong data-start="285" data-end="291">V8</strong>, con el objetivo de medir el nivel de validación alcanzado por las pruebas unitarias implementadas en los módulos críticos del sistema Workout Cool.</p>
 <p data-start="442" data-end="676">La ejecución de la suite de pruebas produjo un total de <strong data-start="498" data-end="558">70 pruebas exitosas distribuidas en 8 archivos de prueba</strong>, sin registrarse errores ni fallos durante la ejecución. Los resultados generales de cobertura fueron los siguientes:</p>
 
-<img width="685" height="545" alt="image" src="https://github.com/user-attachments/assets/fbf52d56-a210-4db7-a927-5f5cb6b43f35" />
+<img width="782" height="480" alt="WhatsApp Image 2026-06-11 at 7 11 57 PM" src="https://github.com/user-attachments/assets/6369c99a-ead0-4b73-9b04-649c5dcfb495" />
 
+<img width="669" height="483" alt="WhatsApp Image 2026-06-11 at 7 12 29 PM" src="https://github.com/user-attachments/assets/9c7b9eff-c62f-4d7e-bd86-54c3abb40c34" />
 ---
 
 ## 5. Pruebas Funcionales: Esquemas de Autenticación e Interacciones
