@@ -1,4 +1,4 @@
-# Plan de Pruebas de Integración - Hito 2
+# Plan de Pruebas de Integración
 ## Proyecto: Workout Cool - Plataforma de Coaching Fitness
 
 ### Control de Versiones
