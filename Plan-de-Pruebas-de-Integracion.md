@@ -1,190 +1,445 @@
-# Plan de Pruebas de Integración
-## Proyecto: Workout Cool - Plataforma de Coaching Fitness
+# HITO 3 - Plan de Pruebas de Sistema, Integración, E2E, Aceptación y CI/CD
 
-### Control de Versiones
-| Versión | Autor | Descripción | Fecha |
-| :---: | :--- | :--- | :---: |
-| 1.0 | Oscar Chilo | Versión inicial del plan de pruebas de integración. | 10/06/2026 |
-| 1.1 | Richard Condo | Incorporación de flujos de integración para autenticación y base de datos. | 10/06/2026 |
-| 2.0 | Tabanos-Team | Reestructuración conforme a la plantilla oficial y consistencia con 6 integrantes. | 10/06/2026 |
-| 2.1 | Oscar Chilo | Refinamiento de coherencia final y referencias cruzadas con el Informe de Pruebas. | 10/06/2026 |
+## 1. Objetivo del HITO 3
 
+Definir el plan técnico y funcional de pruebas para validar el proyecto Workout Cool en una etapa cercana a producción. El HITO 3 busca comprobar que los módulos principales funcionan de manera integrada, que los flujos críticos cumplen los criterios de aceptación del usuario final y que el despliegue se apoya en un proceso CI/CD automatizado.
 
----
+El resultado esperado es una documentación lista para publicarse en GitHub Wiki, con trazabilidad entre módulos, endpoints, tipos de prueba, herramientas, ambientes, riesgos, evidencias y criterios de entrada y salida.
 
-## 1. Introducción
-El presente documento define el plan de pruebas de integración para la plataforma **Workout Cool**, estableciendo la estrategia y actividades necesarias para validar el flujo de datos y las interfaces lógicas entre los módulos internos del sistema (servidor, base de datos y Service Worker) y las APIs externas (Stripe pasarela y Better Auth).
+## 2. Contexto técnico del proyecto
 
-### 1.1. Alcance
-*   **Elementos en el Alcance (Hito 3 - Ejecución):**
-    *   Integración del middleware de autenticación de **Better Auth** con el control de acceso en las rutas de membresía premium.
-    *   Consistencia y persistencia de las relaciones de base de datos entre las tablas de `User` y `WorkoutSet` usando **Prisma ORM** y **PostgreSQL**.
-    *   Recepción, procesamiento y actualización asíncrona de membresías a través de webhooks HTTP de **Stripe** (`/api/webhooks/stripe`).
-    *   Sincronización offline entre el Next.js App Router y el caché local gestionado por el Service Worker de la PWA.
-*   **Elementos Fuera del Alcance:**
-    *   Cargos bancarios o transacciones de dinero reales en entornos de producción de Stripe.
-    *   Pruebas de carga, concurrencia o denegación de servicio (DoS) sobre el servidor de base de datos PostgreSQL.
-    *   Validación de componentes aislados sin interacciones de base de datos o red (cubierto por las 125 pruebas unitarias y 41 pruebas funcionales documentadas en el Informe de Pruebas Unitarias y Funcionales).
+| Elemento | Descripción |
+|----------|-------------|
+| Framework | Next.js con App Router |
+| Lenguaje | TypeScript |
+| Arquitectura | Feature-Sliced Design en `src/features`, rutas API en `app/api` |
+| Base de datos | PostgreSQL/Neon mediante Prisma |
+| Autenticación | Better Auth |
+| Validación | Zod, React Hook Form y next-safe-action |
+| UI | Shadcn UI, Radix, Tailwind CSS |
+| Unit testing | Vitest, jsdom, React Testing Library, coverage V8 |
+| Integración actual | Vitest + `fetch` contra servidor local Next para Auth/User, Workout Sessions, Exercises, Programs y Premium Status |
+| CI | GitHub Actions en `.github/workflows/ci.yml` |
+| CD | Vercel |
+| Despliegue QA | `https://workout-cool-ten.vercel.app/` |
 
-### 1.2. Referencias
-*   Documento de Requisitos de Software de **Workout Cool** (Hito 1).
-*   Plan de Pruebas Unitarias de **Workout Cool** (Hito 2).
-*   Informe de Pruebas Unitarias y Funcionales de **Workout Cool** (Hito 2, Versión 2.0).
-*   Documentación de Stripe API Webhooks y Better Auth Middleware.
+Nota importante: en este repositorio los endpoints de App Router están en `app/api`, no en `src/app/api`.
 
+## 3. Alcance de las pruebas
 
-### 1.3. Glosario
-*   **Webhook:** Dirección HTTP expuesta por nuestro servidor para recibir notificaciones asíncronas de eventos externos.
-*   **Better Auth:** Módulo de autenticación que gestiona las sesiones de usuario en cliente y servidor.
-*   **ORM (Prisma):** Capa de abstracción que mapea los objetos TypeScript de la aplicación con la base de datos relacional.
-*   **Service Worker:** Script en segundo plano que intercepta peticiones de red para habilitar la navegación offline en PWAs.
+### 3.1 Incluido
 
----
+- Validación de módulos funcionales principales.
+- Revisión de endpoints disponibles.
+- Pruebas unitarias existentes con Vitest.
+- Pruebas de integración existentes del LAB 08.
+- Diseño de pruebas de sistema para flujos completos.
+- Pruebas E2E iniciales con Playwright para páginas públicas y APIs públicas.
+- Diseño de colecciones Postman/Newman para pruebas manuales y automatizables.
+- Revisión del flujo CI/CD actual con GitHub Actions y Vercel.
+- Definición de criterios de aceptación para QA.
+- Definición de evidencias requeridas para el informe final.
 
-## 2. Contexto de las Pruebas
+### 3.2 Fuera de alcance inmediato
 
-### 2.1. Proyecto / Subprocesos de Prueba
-Las pruebas de integración se estructuran en tres flujos críticos:
-1.  **Flujo de Autenticación y Autorización:** Interacción entre el cliente Next.js, Better Auth y el control de acceso a rutas protegidas.
-2.  **Flujo de Facturación y Suscripción:** Recepción de payloads de Stripe, procesamiento en el webhook local y actualización del estado del usuario en la base de datos PostgreSQL.
-3.  **Flujo de Persistencia y Caché:** Sincronización de datos lógicos del usuario con el motor de base de datos y soporte offline de la aplicación progresiva.
+- Pruebas reales de pago contra tarjetas productivas.
+- Pruebas destructivas sobre proveedores externos en producción.
+- Pruebas de carga de alto volumen.
+- Pruebas de seguridad ofensiva avanzadas.
+- Automatización completa de E2E autenticado; inicialmente se cubren smoke tests públicos.
+- Automatización completa de Postman si no se instala Newman.
 
-### 2.2. Elementos de Prueba
-Los puntos de integración específicos a probar son:
-*   Controlador de Webhooks: `app/api/webhooks/stripe/route.ts`
-*   Middleware de Seguridad: `src/middleware.ts`
-*   Esquema y Relaciones de Base de Datos: `prisma/schema.prisma`
-*   API Endpoints de Autenticación: `app/api/auth/[...better-auth]/route.ts`
-*   Registro y Ciclo de Vida del Service Worker en PWA.
+## 4. Diferencia entre tipos de prueba
 
-### 2.3. Alcance de la Prueba
-Consiste en verificar la comunicación segura y consistente entre múltiples capas del sistema (Base de Datos, Servidor local, Cliente Web) y servicios externos de terceros (sandbox de Stripe).
+| Tipo | Objetivo | Nivel | Herramientas sugeridas | Ejemplo en Workout Cool |
+|------|----------|-------|------------------------|--------------------------|
+| Unitarias | Validar funciones, schemas, componentes o hooks aislados | Bajo | Vitest, React Testing Library | Validar schema de signup o utilidad de conversión de peso |
+| Integración | Validar comunicación entre subsistemas internos | Medio | Vitest + `fetch`, Supertest si aplica, Prisma test DB | API route -> Better Auth -> Zod -> Prisma -> PostgreSQL |
+| Sistema | Validar que un flujo completo del sistema funciona en ambiente integrado | Alto | Postman, Playwright, ejecución manual QA | Usuario inicia sesión, crea sesión, ve historial y estadísticas |
+| Aceptación | Confirmar que el sistema cumple los criterios del usuario/negocio | Alto | Checklist QA, Postman, Playwright, evidencia manual | Usuario puede registrarse, completar entrenamiento y consultar progreso |
+| E2E | Simular navegación real de usuario en navegador | Alto | Playwright | Registro -> onboarding -> crear workout -> finalizar sesión |
 
-### 2.4. Suposiciones y Restricciones
-*   **Suposiciones:**
-    *   El motor PostgreSQL local y Prisma ORM están configurados y con migraciones aplicadas.
-    *   El CLI de Stripe local está autenticado con una cuenta de desarrollador en modo sandbox.
-*   **Restricciones:**
-    *   Las llamadas reales a las pasarelas de pago de producción están estrictamente bloqueadas para evitar cargos monetarios reales.
-    *   La emulación local del webhook de Stripe requiere conectividad activa a internet a través del túnel `stripe listen`.
+## 5. Ambientes de prueba
 
-### 2.5. Partes Interesadas
-*   **Docente:** Ing. Robert Edison Arisaca Mamani (Evaluador).
-*   **Equipo:** Tabanos-Team (6 integrantes).
+| Ambiente | URL / Recurso | Uso | Responsable |
+|----------|---------------|-----|-------------|
+| Local dev | `http://localhost:3000` | Desarrollo y pruebas manuales | Desarrollador |
+| Local integración | `http://127.0.0.1:3101` | Servidor levantado por `pnpm test:integration` | Suite automatizada |
+| QA Vercel | `https://workout-cool-ten.vercel.app/` | Validación funcional, Postman y aceptación | Equipo QA |
+| Base de datos QA | Neon PostgreSQL | Persistencia de pruebas controladas | Equipo backend |
+| CI | GitHub Actions | Lint, unitarias, coverage y build | Repositorio |
+| CD | Vercel | Build y despliegue automático | Vercel |
 
----
+## 6. Inventario de módulos funcionales
 
-## 3. Comunicación de las Pruebas
-*   **Reporte de Integración:** Los reportes de endpoints HTTP (ej. respuestas HTTP 200/400) se comunicarán en el canal interno de desarrollo de Discord y las solicitudes de cambio se documentarán como Pull Requests en GitHub.
-*   **Manejo de Errores de API:** Se registrarán los payloads conflictivos o caídas de comunicación en base de datos directamente en GitHub Issues con la etiqueta de "Bug Integración".
+| Prioridad | Módulo | Ubicación principal | Motivo de prueba |
+|-----------|--------|---------------------|------------------|
+| Alta | Auth / registro / login / logout | `src/features/auth`, `app/api/auth` | Controla identidad, sesiones y acceso |
+| Alta | Usuario / perfil / preferencias | `app/api/user`, `src/features/user` | Datos personales y onboarding |
+| Alta | Workout sessions | `src/features/workout-session`, `app/api/workout-sessions` | Flujo principal de entrenamiento e integración automatizada |
+| Alta | Programs | `src/features/programs`, `app/api/programs` | Programas, enrolamiento y progreso |
+| Alta | Exercises | `src/features/workout-builder`, `app/api/exercises` | Catálogo, selección y estadísticas por ejercicio |
+| Media | Statistics | `src/features/statistics`, `app/api/exercises/:id/statistics` | Métricas y visualización de progreso |
+| Media | Premium / billing | `src/features/premium`, `app/api/premium`, `app/api/billing` | Acceso a features premium y checkout |
+| Media | RevenueCat / Stripe webhooks | `app/api/webhooks`, `app/api/revenuecat` | Sincronización externa de suscripciones |
+| Media | Admin | `src/features/admin`, `app/[locale]/(admin)` | Administración de programas y usuarios |
+| Media | Leaderboard | `src/features/leaderboard` | Ranking y posición de usuario |
+| Baja | Tools públicos | `app/[locale]/(app)/tools` | Calculadoras BMI, calorías y zonas cardíacas |
+| Baja | Contact / feedback / email | `src/features/contact`, `src/features/email` | Soporte y comunicación |
 
----
+## 7. Endpoints por módulo
 
-## 4. Registro de Riesgos
-La severidad evalúa la Probabilidad (1-5) por el Impacto (1-5) de ocurrencia en la integración del Sprint 3.
+### 7.1 Auth
 
-| N° | Riesgo de Integración | Prob. (1-5) | Imp. (1-5) | Severidad | Plan de Mitigación |
-|:---:|:---|:---:|:---:|:---:|:---|
-| 1 | Fallos en la recepción de Webhooks de Stripe en entorno local | 3 | 4 | **12** | Configurar y versionar el túnel local con el Stripe CLI (`stripe listen --to localhost:3000/api/webhooks/stripe`). |
-| 2 | Inconsistencias en las queries de Prisma tras migraciones | 2 | 5 | **10** | Forzar la regeneración del cliente de Prisma (`prisma generate`) y validación de tipos antes de cada despliegue de integración. |
-| 3 | Pérdida de estado de sesión en la PWA en transiciones offline | 3 | 3 | **9** | Implementar almacenamiento local temporal persistente y sincronización en cola al reconectar la red. |
-| 4 | Rechazo inesperado de payloads válidos de auth por Zod en DB | 2 | 4 | **8** | Validar exhaustivamente las validaciones de Zod contra los esquemas relacionales de base de datos en local. |
-| 5 | Fallas de comunicación en el middleware de Better Auth | 2 | 4 | **8** | Probar de forma aislada las llamadas de redirección HTTP usando Postman o Thunder Client. |
-| 6 | Inestabilidad en la replicación local de la base de datos Postgres | 2 | 5 | **10** | Mantener scripts de contenedores Docker específicos para levantar Postgres local con configuraciones estables. |
+| Método | URL | Descripción | Tipo de prueba sugerida | Herramienta |
+|--------|-----|-------------|-------------------------|-------------|
+| POST | `/api/auth/signup` | Registro custom con validación Zod | Integración, sistema, aceptación | Postman, Vitest + fetch |
+| GET/POST | `/api/auth/[...all]` | Endpoints Better Auth: sign-up, sign-in, session, sign-out | Sistema, E2E | Postman, Playwright |
 
----
+### 7.2 Usuario
 
-## 5. Estrategia de Prueba
+| Método | URL | Descripción | Tipo de prueba sugerida | Herramienta |
+|--------|-----|-------------|-------------------------|-------------|
+| GET | `/api/user/profile` | Obtener perfil autenticado | Integración, sistema | Postman, Vitest + fetch |
+| PUT | `/api/user/profile` | Actualizar nombre, apellido o imagen | Integración, sistema | Postman, Vitest + fetch |
+| GET | `/api/user/preferences` | Obtener preferencias de onboarding | Integración, sistema | Postman, Vitest + fetch |
+| PUT | `/api/user/preferences` | Actualizar preferencias con Zod | Integración, sistema | Postman, Vitest + fetch |
+| PUT | `/api/user/password` | Cambiar contraseña | Sistema, aceptación | Postman, Playwright |
 
-### 5.1. Subprocesos de prueba
-*   **Pruebas de API Endpoints:** Validación de llamadas de red simuladas e inyección de payloads JSON structured en endpoints locales.
-*   **Pruebas de Persistencia Relacional:** Inserción y consulta en base de datos local usando semillas controladas para verificar triggers y consistencia.
-*   **Simulación Offline PWA:** Desconexión y reconexión manual y emulada en Chrome DevTools para medir la respuesta del Service Worker.
+### 7.3 Workout sessions
 
-### 5.2. Entregables de Prueba
-*   Plan de Pruebas de Integración (`Plan_de_Pruebas_de_Integracion.md`).
-*   Scripts de configuración de entorno y Stripe CLI local.
-*   Colección de llamadas y payloads mock en formato Postman/Thunder Client.
-*   Reporte final de integración (Hito 3).
+| Método | URL | Descripción | Tipo de prueba sugerida | Herramienta |
+|--------|-----|-------------|-------------------------|-------------|
+| POST | `/api/workout-sessions/sync` | Crear/sincronizar sesión con ejercicios y sets | Integración, sistema | Vitest + fetch, Postman |
+| GET | `/api/workout-sessions/user/:userId` | Listar sesiones del usuario autenticado | Integración, sistema | Vitest + fetch, Postman |
+| GET | `/api/workout-sessions/:sessionId/summary` | Resumen de métricas de una sesión | Integración, sistema | Vitest + fetch |
+| POST | `/api/workout-sessions/:sessionId/rating` | Guardar rating cuantitativo | Integración, sistema | Vitest + fetch |
+| POST | `/api/workout-sessions/:sessionId/feedback` | Guardar feedback de sesión | Integración, sistema | Postman |
+| DELETE | `/api/workout-sessions/:sessionId` | Eliminar sesión | Integración, sistema | Postman, Vitest + fetch |
 
-### 5.3. Técnicas de diseño de Prueba
-*   **Inyección de Payloads estructurados:** Para simular eventos de pago y registro.
-*   **Transición de Estados (TE):** Para medir la alternancia de estados de red (Online ↔ Offline) en la PWA.
-*   **Muestreo Relacional:** Para comprobar la integridad referencial en cascada tras borrado de usuarios o series.
+### 7.4 Exercises y statistics
 
-### 5.5. Criterio de Finalización y Prueba
-*   El 100% de los endpoints de integración deben responder de manera exitosa (HTTP 200/201) ante payloads válidos.
-*   La base de datos relacional debe actualizar el rol del usuario a premium en menos de 1.5 segundos tras la confirmación simulada de Stripe webhook.
-*   La aplicación debe ser navegable y mostrar datos cacheados sin caídas del App Router en modo offline.
+| Método | URL | Descripción | Tipo de prueba sugerida | Herramienta |
+|--------|-----|-------------|-------------------------|-------------|
+| GET | `/api/exercises` | Buscar ejercicios por músculos/equipamiento | Integración, sistema | Postman, Vitest + fetch |
+| GET | `/api/exercises/all` | Listar catálogo completo | Sistema | Postman |
+| POST | `/api/exercises/shuffle` | Reemplazar/sugerir ejercicio | Integración, sistema | Postman, Vitest + fetch |
+| GET | `/api/exercises/:exerciseId/statistics` | Estadísticas generales por ejercicio | Integración, sistema | Postman |
+| GET | `/api/exercises/:exerciseId/statistics/volume` | Volumen por ejercicio | Integración, sistema | Postman |
+| GET | `/api/exercises/:exerciseId/statistics/weight-progression` | Progresión de peso | Integración, sistema | Postman |
+| GET | `/api/exercises/:exerciseId/statistics/one-rep-max` | Estimación de 1RM | Integración, sistema | Postman |
 
-### 5.6. Requisitos del entorno de Pruebas
+### 7.5 Programs
 
-#### 5.6.1. Ambiente de pruebas
-*   **Sistemas Operativos:** Windows 11 Home / Linux Fedora 42.
-*   **Navegadores:** Google Chrome (DevTools Network offline emulation).
+| Método | URL | Descripción | Tipo de prueba sugerida | Herramienta |
+|--------|-----|-------------|-------------------------|-------------|
+| GET | `/api/programs` | Listar programas públicos | Sistema, aceptación | Postman, Playwright |
+| GET | `/api/programs/:slug` | Obtener detalle de programa | Sistema, aceptación | Postman, Playwright |
+| GET | `/api/programs/:slug/sessions/:sessionSlug` | Obtener detalle de sesión del programa | Sistema, aceptación | Postman |
+| POST | `/api/programs/:slug/enroll` | Inscribir usuario en programa | Integración, sistema | Postman, Vitest + fetch |
+| GET | `/api/programs/:slug/enroll` | Consultar estado de inscripción | Integración, sistema | Postman |
+| GET | `/api/programs/:slug/progress` | Consultar progreso | Integración, sistema | Postman |
+| POST | `/api/programs/session-progress/start` | Iniciar sesión de programa | Integración, sistema | Postman |
+| POST | `/api/programs/session-progress/:progressId/complete` | Completar sesión de programa | Integración, sistema | Postman |
 
-#### 5.6.2. Herramientas de Pruebas
-*   **Stripe CLI:** Para redirección local de eventos sandbox.
-*   **Postman / Thunder Client:** Para la inyección y envío de peticiones HTTP locales.
+### 7.6 Premium, billing y analytics
 
-### 5.7. Re-testing y regresión de las Pruebas
-*   **Re-testing:** Pruebas de confirmación sobre endpoints locales tras solucionar errores de base de datos o middleware.
-*   **Regresión:** Ejecución de migraciones limpias y carga de semillas (`prisma db seed`) antes de integrar nuevas rutas de API.
+| Método | URL | Descripción | Tipo de prueba sugerida | Herramienta |
+|--------|-----|-------------|-------------------------|-------------|
+| GET | `/api/premium/status` | Consultar estado premium del usuario | Integración, sistema | Postman |
+| GET | `/api/premium/plans` | Consultar planes disponibles | Sistema | Postman |
+| POST | `/api/premium/checkout` | Crear checkout premium | Integración controlada | Postman con mocks/staging |
+| POST | `/api/premium/billing-portal` | Crear portal de facturación | Integración controlada | Postman con mocks/staging |
+| GET | `/api/billing/status` | Consultar estado de billing | Sistema | Postman |
+| POST | `/api/analytics/premium` | Registrar evento premium | Integración controlada | Postman |
 
-### 5.8. Criterios de Suspensión y Reanudación
-*   **Suspensión:** Caídas del motor local de base de datos Postgres o inestabilidad persistente en la conexión externa con Stripe sandbox.
-*   **Reanudación:** Restauración de la base de datos Postgres mediante scripts Docker y reconexión con credenciales sandbox actualizadas.
+### 7.7 Webhooks RevenueCat y Stripe
 
----
+| Método | URL | Descripción | Tipo de prueba sugerida | Herramienta |
+|--------|-----|-------------|-------------------------|-------------|
+| POST | `/api/webhooks/stripe` | Webhook Stripe | Integración controlada | Postman, Stripe CLI |
+| POST | `/api/webhooks/revenuecat` | Webhook RevenueCat principal | Integración controlada | Postman con firma |
+| GET | `/api/webhooks/revenuecat` | Health check del webhook RevenueCat | Sistema | Postman |
+| POST | `/api/revenuecat/webhook` | Webhook RevenueCat alternativo | Integración controlada | Postman |
+| GET | `/api/revenuecat/link-user` | Vincular/consultar usuario RevenueCat | Sistema | Postman |
+| POST | `/api/revenuecat/sync-status` | Sincronizar estado RevenueCat | Integración controlada | Postman |
 
-## 6. Actividades y Estimados de Prueba
-Las actividades descritas en la sección 8 se estiman en las siguientes jornadas de trabajo técnico para el Sprint 3:
-1.  **Configuración de emulación local:** Conexión y túnel de Stripe CLI sandbox local (4h).
-2.  **Ejecución de payloads simulados:** Inyección de payloads de eventos Stripe y Better Auth a endpoints locales (4h).
-3.  **Verificación relacional:** Pruebas de integridad referencial de base de datos relacional (5h).
-4.  **Validación del SW Offline PWA:** Comprobación del ciclo offline y Service Worker (3h).
-5.  **Cierre e Informe de Integración:** Redacción de resultados y métricas del Hito 3 (2h).
+### 7.8 Admin y páginas funcionales
 
----
+| Recurso | Descripción | Tipo de prueba sugerida | Herramienta |
+|---------|-------------|-------------------------|-------------|
+| `/admin/dashboard` | Panel administrador | E2E, aceptación | Playwright, QA manual |
+| `/admin/programs` | Gestión de programas | E2E, aceptación | Playwright, QA manual |
+| `/admin/users` | Gestión de usuarios | E2E, aceptación | Playwright, QA manual |
+| `/programs` | Catálogo de programas | Sistema, E2E | Playwright |
+| `/profile` | Perfil de usuario | Sistema, E2E | Playwright |
+| `/statistics` | Estadísticas | Sistema, E2E | Playwright |
+| `/tools/bmi-calculator` | Calculadora BMI | Sistema, aceptación | Playwright |
+| `/tools/calorie-calculator` | Calculadora de calorías | Sistema, aceptación | Playwright |
+| `/tools/heart-rate-zones` | Zonas de frecuencia cardíaca | Sistema, aceptación | Playwright |
 
-## 7. Personal, Roles y Responsabilidades
+## 8. Plan de colecciones Postman
 
-### 7.1. Estructura de Personal y Responsabilidades
-| Rol | Integrante | Actividades de Integración | Responsabilidades |
-| :--- | :--- | :--- | :--- |
-| **Líder de Pruebas** | Condo Zamata Richard Alberto | Coordinación del ciclo de integración. | Supervisar el flujo de datos lógicos entre auth y base de datos, y validar reportes. |
-| **Revisor de Código** | Chilo Huillca Oscar Raul | Revisión de middleware y webhooks locales. | Verificar la calidad y seguridad del código del webhook de Stripe y cookies de sesión. |
-| **Responsable de CI/CD** | Zapana Romero Pedro Luis Christian | Automatización de pipelines de integración. | Configurar workflows locales y GitHub Actions para ejecuciones automáticas de pruebas. |
-| **Desarrollador / QA** | Cruz Gallegos Jeremy | Diseño de payloads mock para webhooks. | Elaborar y documentar los casos de prueba de integración de Stripe. |
-| **Desarrollador / QA** | Almanza Raul | Persistencia y semillas de base de datos. | Validar la consistencia relacional mediante cargas controladas con Prisma. |
-| **Desarrollador / QA** | Ramírez, M. | Validación de SW Offline en PWA. | Ejecutar la emulación de red offline y verificar la respuesta del Service Worker. |
+### 8.1 Colecciones sugeridas
 
-### 7.2. Matriz RACI
-| Actividad de Integración | Richard Condo | Oscar Chilo | Christian Zapana | Jeremy Cruz | Raul Almanza | M. Ramírez |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Planificación de Integración** | **R / A** | **C** | **C** | **C** | **C** | **C** |
-| **Diseño de Payloads Mock** | **R / A** | **C** | **I** | **R** | **C** | **I** |
-| **Validación de Persistencia DB** | **C** | **I** | **C** | **I** | **R / A** | **I** |
-| **Automatización Pipelines** | **C** | **C** | **R / A** | **I** | **I** | **I** |
-| **Pruebas de SW Offline PWA** | **I** | **C** | **I** | **I** | **I** | **R / A** |
-| **Aprobación de Reporte Final** | **R / A** | **A** | **R** | **I** | **I** | **I** |
+| Colección | Objetivo |
+|-----------|----------|
+| `WorkoutCool - Auth` | Registro, login, sesión y logout |
+| `WorkoutCool - User` | Perfil, preferencias y password |
+| `WorkoutCool - Workout Sessions` | Crear, listar, actualizar rating, feedback, summary y eliminar |
+| `WorkoutCool - Exercises and Statistics` | Búsqueda, catálogo, shuffle y estadísticas |
+| `WorkoutCool - Programs` | Listado, detalle, inscripción y progreso |
+| `WorkoutCool - Premium Billing` | Estado premium, planes y checkout en staging |
+| `WorkoutCool - Webhooks` | Simulación controlada de Stripe y RevenueCat |
 
-*R = Responsable, A = Accountable, C = Consultado, I = Informado.*
+### 8.2 Variables de entorno
 
-### 7.3. Necesidades de Contratación y Entrenamiento
-*   **Contrataciones:** No se requieren.
-*   **Entrenamiento:** Capacitación en el uso del Stripe CLI para retransmisión de webhooks y emulación offline del navegador.
+| Variable | Descripción | Ejemplo |
+|----------|-------------|---------|
+| `baseUrl` | URL QA desplegada | `https://workout-cool-ten.vercel.app` |
+| `localBaseUrl` | URL local manual | `http://localhost:3000` |
+| `integrationBaseUrl` | URL suite integración | `http://127.0.0.1:3101` |
+| `email` | Usuario de prueba | `test@gmail.com` |
+| `password` | Password de prueba | Guardar solo en entorno local/Postman, no en Git |
+| `cookie` | Cookie Better Auth | Se captura tras login/sign-up |
+| `userId` | ID de usuario autenticado | Variable dinámica |
+| `sessionId` | ID de sesión workout | Variable dinámica |
+| `programSlug` | Slug de programa | Variable dinámica o fixture |
+| `exerciseId` | ID de ejercicio | Variable dinámica o fixture |
 
----
+### 8.3 Flujos positivos
 
-## 8. Cronograma
-El ciclo de pruebas de integración se ejecutará a lo largo del Sprint 3 (Hito 3) en las siguientes fechas estimadas:
+| Flujo | Pasos | Resultado esperado |
+|-------|-------|--------------------|
+| Auth | sign-up/login -> get session | Usuario autenticado y cookie válida |
+| Perfil | GET profile -> PUT profile -> GET profile | Datos actualizados |
+| Preferencias | PUT preferences -> GET preferences | Preferencias persistidas |
+| Workout | POST sync -> GET list -> POST rating -> GET summary | Sesión creada y rating persistido |
+| Exercises | GET exercises con filtros válidos | Lista de ejercicios |
+| Programs | GET programs -> GET detail -> enroll -> progress | Programa visible y progreso consistente |
+| Premium status | Login -> GET premium/status | Estado premium coherente con DB |
 
-| Actividad de Integración | Fecha Inicio | Fecha Fin | Responsables |
-|:---|:---:|:---:|:---|
-| Sincronización y configuración de Stripe CLI local sandbox | 12/06/2026 | 13/06/2026 | Oscar Chilo / Jeremy Cruz |
-| Ejecución e inyección de payloads de prueba en endpoints locales | 14/06/2026 | 15/06/2026 | Oscar Chilo / Jeremy Cruz |
-| Validación de la consistencia relacional User/Sets en base de datos | 16/06/2026 | 17/06/2026 | Oscar Chilo / Raul Almanza |
-| Pruebas offline de Service Worker y Next.js App Router | 18/06/2026 | 19/06/2026 | Oscar Chilo / M. Ramírez |
-| Automatización del pipeline de integración en GitHub Actions | 15/06/2026 | 17/06/2026 | Christian Zapana |
-| Elaboración de reporte final de integración y cierre del Sprint 3 | 20/06/2026 | 21/06/2026 | Todo el Equipo |
+### 8.4 Flujos negativos
+
+| Flujo | Entrada inválida | Resultado esperado |
+|-------|------------------|--------------------|
+| Auth | Email inválido o password corto | HTTP 400 |
+| Profile | Imagen con URL inválida | HTTP 400 |
+| Preferences | `weeklyFrequency` fuera de 1..7 | HTTP 400 |
+| Workout rating | `rating: 9` | HTTP 400 |
+| Workout sync | `exerciseId` inexistente | HTTP 400 |
+| Exercises | Sin músculos/equipamiento requeridos | HTTP 400 o 404 según caso |
+| Programs | Slug inexistente | HTTP 404 |
+| Premium checkout | Usuario no autenticado | HTTP 401 |
+| Webhooks | Firma inválida | HTTP 400/401 |
+
+## 9. Plan de automatización
+
+### 9.1 Scripts existentes
+
+| Script | Estado | Uso |
+|--------|--------|-----|
+| `pnpm lint` | Existente | Lint general |
+| `pnpm build` | Existente | Build Next |
+| `pnpm test` | Existente | Pruebas unitarias |
+| `pnpm test:watch` | Existente | Unitarias en watch |
+| `pnpm test:coverage` | Existente | Coverage V8 |
+| `pnpm test:integration` | Existente | Integración HITO 3 sobre Auth/User, Workout, Exercises, Programs y Premium |
+| `pnpm test:integration:watch` | Existente | Integración en watch |
+| `pnpm test:e2e` | Existente | Playwright E2E smoke tests |
+| `pnpm test:e2e:ui` | Existente | Playwright E2E en modo UI |
+
+### 9.2 Scripts sugeridos
+
+Estos scripts son mejoras pendientes o complementarias para completar HITO 3:
+
+| Script sugerido | Objetivo | Requiere |
+|-----------------|----------|----------|
+| `test:postman` | Ejecutar colección Postman con Newman | Instalar `newman` |
+| `test:ci` | Ejecutar lint, unitarias, integración y build | Ajuste de scripts |
+
+Ejemplo futuro:
+
+```json
+{
+  "test:postman": "newman run postman/workoutcool.postman_collection.json -e postman/qa.postman_environment.json"
+}
+```
+
+### 9.3 Ejecución local recomendada
+
+```bash
+pnpm install
+pnpm prisma generate
+pnpm lint
+pnpm test
+pnpm test:coverage
+pnpm test:integration
+pnpm test:e2e
+pnpm build
+```
+
+### 9.4 Ejecución CI actual
+
+El workflow `.github/workflows/ci.yml` ejecuta:
+
+| Job | Pasos |
+|-----|-------|
+| `lint` | checkout, setup pnpm, setup Node 22, install, Prisma generate, lint, test, coverage |
+| `build` | checkout, setup pnpm, setup Node 22, install, Prisma generate, build con variables dummy |
+
+### 9.5 Mejora recomendada para CI
+
+| Mejora | Motivo |
+|--------|--------|
+| Agregar `pnpm test:integration` | Incluir integración LAB 08 en CI |
+| Usar base Neon de test o servicio PostgreSQL ephemeral | Evitar tocar DB productiva |
+| Publicar coverage como artifact | Evidencia para informe |
+| Publicar reporte Playwright como artifact | Evidencia E2E |
+| Ejecutar Newman si se crea colección Postman | Automatizar pruebas de API |
+| Separar secrets QA de secrets producción | Seguridad |
+
+## 10. Casos de integración por módulo
+
+| ID | Módulo | Caso | Entrada | Resultado esperado | Prioridad |
+|----|--------|------|---------|--------------------|-----------|
+| INT-AUTH-01 | Auth | Registro válido | Email y password válidos | Usuario creado, sesión/cookie disponible | Alta |
+| INT-AUTH-02 | Auth | Registro inválido | Email inválido | HTTP 400 | Alta |
+| INT-USER-01 | User profile | Actualizar perfil | `firstName`, `lastName` | GET posterior refleja cambios | Alta |
+| INT-USER-02 | Preferences | Guardar preferencias | Objetivos, nivel, frecuencia | Preferencias persistidas | Alta |
+| INT-WKT-01 | Workout sessions | POST sync -> GET list | Sesión con ejercicio válido | Sesión persistida | Alta |
+| INT-WKT-02 | Workout sessions | Rating -> summary | `rating: 5` | Summary refleja rating | Alta |
+| INT-WKT-03 | Workout sessions | Input inválido | `rating: 9` | HTTP 400 | Alta |
+| INT-EXE-01 | Exercises | Buscar ejercicios | Músculo y equipo válidos | Lista no vacía | Alta |
+| INT-EXE-02 | Statistics | Consultar estadísticas | `exerciseId` con sesiones | Métricas calculadas | Media |
+| INT-PROG-01 | Programs | Listar programas | Sin auth | Programas públicos | Alta |
+| INT-PROG-02 | Programs | Enroll | Usuario autenticado y slug válido | Enrolamiento creado | Alta |
+| INT-PROG-03 | Programs | Completar sesión | `progressId` válido | Progreso actualizado | Alta |
+| INT-PREM-01 | Premium | Consultar estado | Usuario autenticado | Estado premium coherente | Media |
+| INT-PREM-02 | Premium | Checkout sin auth | Sin cookie | HTTP 401 | Media |
+| INT-WH-01 | Stripe webhook | Firma inválida | Payload sin firma válida | Rechazo controlado | Media |
+| INT-WH-02 | RevenueCat webhook | Evento sandbox válido | Payload firmado | DB sincronizada | Media |
+
+## 11. Casos E2E sugeridos
+
+| ID | Flujo E2E | Pasos principales | Resultado esperado | Prioridad |
+|----|-----------|------------------|--------------------|-----------|
+| E2E-01 | Registro e ingreso | Abrir app, signup/login, verificar sesión | Usuario autenticado ve estado logueado | Alta |
+| E2E-02 | Onboarding/preferencias | Login, abrir onboarding, guardar preferencias | Preferencias persisten | Alta |
+| E2E-03 | Crear entrenamiento | Elegir equipo, músculos, ejercicios, iniciar sesión | Sesión activa creada | Alta |
+| E2E-04 | Finalizar workout | Completar sets, finalizar, ver historial | Sesión aparece en historial | Alta |
+| E2E-05 | Rating de sesión | Abrir sesión finalizada, calificar | Rating persistido | Alta |
+| E2E-06 | Programas | Abrir programas, detalle, inscribirse | Enrolamiento y progreso visibles | Alta |
+| E2E-07 | Estadísticas | Completar workout, abrir statistics | Métricas visibles | Media |
+| E2E-08 | Premium | Abrir pricing, iniciar checkout en staging | Redirección controlada | Media |
+| E2E-09 | Admin | Login admin, listar usuarios/programas | Panel accesible para admin | Media |
+| E2E-10 | Tools públicos | Abrir BMI/calorías, ingresar datos | Resultado calculado correctamente | Baja |
+
+## 12. Casos de aceptación QA
+
+| ID | Historia / necesidad | Criterio de aceptación | Evidencia requerida |
+|----|----------------------|------------------------|--------------------|
+| QA-01 | Usuario puede registrarse | Registro válido crea cuenta y sesión | Captura de formulario y sesión |
+| QA-02 | Usuario puede iniciar sesión | Login válido permite acceso a perfil | Captura de perfil |
+| QA-03 | Usuario puede guardar preferencias | Preferencias se mantienen al recargar | Captura antes/después |
+| QA-04 | Usuario puede crear entrenamiento | Selección de músculos/equipo genera ejercicios | Captura del builder |
+| QA-05 | Usuario puede finalizar sesión | Historial muestra la sesión | Captura de historial |
+| QA-06 | Usuario puede calificar sesión | Summary muestra rating | Captura o respuesta API |
+| QA-07 | Usuario puede consultar programas | Lista y detalle cargan correctamente | Captura de programas |
+| QA-08 | Usuario puede inscribirse a programa | Progreso inicial aparece | Captura de progreso |
+| QA-09 | Usuario no premium ve restricciones | Feature premium bloqueada | Captura del bloqueo |
+| QA-10 | Admin puede acceder a panel | Usuario admin ve dashboard | Captura admin |
+| QA-11 | Tools públicos calculan resultados | Inputs válidos producen cálculo | Captura de resultado |
+
+## 13. Criterios de entrada
+
+Antes de ejecutar pruebas de sistema y aceptación:
+
+- El branch debe estar actualizado.
+- Dependencias instaladas con `pnpm install`.
+- Prisma Client generado con `pnpm prisma generate`.
+- Variables de entorno QA configuradas.
+- Base Neon QA disponible.
+- Usuario de prueba disponible.
+- Datos mínimos de ejercicios importados.
+- Despliegue Vercel QA accesible.
+- Colección Postman preparada si aplica.
+- Playwright instalado si se ejecutarán E2E.
+
+## 14. Criterios de salida
+
+El HITO 3 se considera completado cuando:
+
+- `pnpm test` pasa.
+- `pnpm test:coverage` genera reporte.
+- `pnpm test:integration` pasa o las fallas quedan registradas.
+- Casos Postman críticos ejecutados con evidencia.
+- Casos E2E críticos ejecutados o marcados como pendientes justificados.
+- Incidentes documentados con severidad.
+- Evidencias adjuntas en Wiki.
+- CI GitHub Actions finaliza correctamente.
+- Despliegue Vercel QA responde.
+- QA aprueba criterios de aceptación prioritarios.
+
+## 15. Riesgos y limitaciones
+
+| Riesgo | Impacto | Mitigación |
+|--------|---------|------------|
+| DB QA compartida puede tener datos residuales | Resultados no deterministas | Usar prefijos `hito3-` y limpieza por prueba |
+| Webhooks requieren firmas válidas | Dificulta pruebas manuales | Usar Stripe CLI y payloads sandbox |
+| Checkout real no debe ejecutarse en producción | Riesgo de transacciones reales | Usar staging/mocks/proveedor sandbox |
+| E2E depende de navegadores Playwright instalados | Puede fallar si Chromium no existe en local/CI | Ejecutar `pnpm exec playwright install chromium` |
+| Postman no está versionado | Menor trazabilidad | Crear carpeta `postman/` |
+| Secrets en CI | Riesgo de exposición | Usar GitHub Secrets y no subir credenciales |
+| Pruebas de integración requieren red y DB | Pueden fallar por disponibilidad externa | Usar DB test estable o PostgreSQL ephemeral |
+
+## 16. Evidencias que el equipo debe capturar
+
+| Evidencia | Formato sugerido |
+|-----------|------------------|
+| Resultado `pnpm test` | Captura o log |
+| Resultado `pnpm test:coverage` | Captura de consola y carpeta `coverage` |
+| Resultado `pnpm test:integration` | Captura o log |
+| Requests Postman | Export collection + capturas |
+| E2E Playwright | HTML report + video/screenshot si aplica |
+| GitHub Actions | URL del workflow |
+| Vercel deployment | URL del deployment |
+| Base de datos QA | Captura de tablas o logs controlados |
+| Incidentes | Tabla con severidad y acción |
+| Aceptación QA | Checklist firmado o aprobado |
+
+## 17. Publicación en GitHub Wiki
+
+Contenido sugerido para Wiki:
+
+| Página Wiki | Archivo fuente |
+|-------------|----------------|
+| `HITO 3 - Plan de pruebas` | `docs/hito-3-plan-pruebas-sistema-integracion-e2e.md` |
+| `HITO 3 - Informe de resultados` | `docs/hito-3-informe-resultados-pruebas.md` |
+| `LAB 08 - Integración` | `docs/lab-08-integration-tests.md` |
+| `Plan de pruebas unitarias` | `docs/unit-test-plan.md` |
+| `Flujos de integración Auth DB Premium` | `docs/integration-flow-auth-db-premium.md` |
+| `Pruebas funcionales entrenamiento` | `docs/functional-test-training.md` |
+
+Pasos:
+
+1. Abrir GitHub Wiki del repositorio.
+2. Crear página nueva con el nombre indicado.
+3. Copiar el contenido Markdown.
+4. Adjuntar capturas o links de evidencia.
+5. Guardar versión.
+6. Enlazar la página desde el índice de la Wiki.
+
+## 18. Recomendaciones técnicas
+
+1. Ampliar Playwright desde smoke tests públicos hacia flujos autenticados críticos.
+2. Agregar Newman si se decide versionar Postman.
+3. Agregar `pnpm test:integration` y `pnpm test:e2e` al workflow CI con base de datos QA.
+4. Publicar reportes de coverage y Playwright como artifacts de GitHub Actions.
+5. Mantener datos de prueba con prefijos únicos y limpieza automática.
+6. Separar secretos QA de secretos productivos.
+7. Mantener la suite actual de integración como base y ampliarla hacia webhooks/premium checkout en sandbox.
+
+## 19. Conclusión del plan
+
+El proyecto ya cuenta con una base sólida de pruebas unitarias y una suite real de integración para Auth/User, Workout Sessions, Exercises, Programs y Premium Status. Para completar HITO 3 con nivel de entrega académico y técnico, se debe complementar la cobertura con pruebas de sistema manuales/Postman, aceptación, E2E y CI/CD. Este plan define la ruta, los módulos prioritarios, los endpoints, las herramientas y las evidencias necesarias para publicar el proceso completo en GitHub Wiki.
