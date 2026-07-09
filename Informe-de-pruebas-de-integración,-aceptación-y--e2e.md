@@ -261,7 +261,7 @@ Se creo un repositorio   en [workout-cool-postman](https://github.com/Tabanos-Te
 | Webhooks | Pendiente | Requiere firmas o herramientas externas |
 
 Se creo las variables de entorno:
-<img width="1264" height="476" alt="Image" src="https://github.com/user-attachments/assets/2a0d2fc6-4a4d-4c0d-8ee5-61a5345f3875" />
+<img width="100%"  alt="Image" src="https://github.com/user-attachments/assets/2a0d2fc6-4a4d-4c0d-8ee5-61a5345f3875" />
 
 ## 9. Resultados E2E
 
@@ -334,7 +334,7 @@ Evidencia generada:
 
 Observación técnica de la ejecución: durante navegación pública, React reportó un mismatch de hidratación en `src/features/layout/Header.tsx` entre el enlace de login y el botón de logout. La suite E2E no falló porque las páginas renderizaron y respondieron correctamente, pero se registra como discrepancia no bloqueante para revisión.
 
-<img width="1920" height="1008" alt="Image" src="https://github.com/user-attachments/assets/c1201156-460d-46d5-8f04-f1c12215f162" />
+<img width="100%"  alt="Image" src="https://github.com/user-attachments/assets/c1201156-460d-46d5-8f04-f1c12215f162" />
 
 
 ### 9.1 Pruebas de aceptacion del modulo Programs
@@ -371,7 +371,7 @@ Jobs actualizados:
 | `e2e` | PostgreSQL 16 service, `prisma db push`, Playwright Chromium, `pnpm test:e2e`, artifact report | Implementado |
 | `build` | install, Prisma generate, `pnpm build` | Implementado |
 
-<img width="1920" height="1008" alt="Image" src="https://github.com/user-attachments/assets/4d9e7e34-9262-4905-89eb-70e820abc249" />
+<img width="100%" alt="Image" src="https://github.com/user-attachments/assets/4d9e7e34-9262-4905-89eb-70e820abc249" />
 
 Pendientes recomendados:
 
@@ -397,7 +397,7 @@ Pendientes recomendados:
 
 
 
-<img width="1920" height="1008" alt="Image" src="https://github.com/user-attachments/assets/a1dedb54-2dc3-43f4-a5a3-0ac942e80154" />
+<img width="100%"  alt="Image" src="https://github.com/user-attachments/assets/a1dedb54-2dc3-43f4-a5a3-0ac942e80154" />
 
 
 ## 11. Tabla general de resultados por módulo
