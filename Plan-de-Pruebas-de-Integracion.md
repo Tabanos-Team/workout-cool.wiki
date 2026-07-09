@@ -51,7 +51,7 @@ Nota importante: en este repositorio los endpoints de App Router están en `app/
 
 ## 4. Diferencia entre tipos de prueba
 
-| Tipo | Objetivo | Nivel | Herramientas sugeridas | Ejemplo en Workout Cool |
+| Tipo | Objetivo | Nivel | Herramientas sugeridas |En Workout Cool |
 |------|----------|-------|------------------------|--------------------------|
 | Unitarias | Validar funciones, schemas, componentes o hooks aislados | Bajo | Vitest, React Testing Library | Validar schema de signup o utilidad de conversión de peso |
 | Integración | Validar comunicación entre subsistemas internos | Medio | Vitest + `fetch`, Supertest si aplica, Prisma test DB | API route -> Better Auth -> Zod -> Prisma -> PostgreSQL |
@@ -66,7 +66,7 @@ Nota importante: en este repositorio los endpoints de App Router están en `app/
 | Local dev | `http://localhost:3000` | Desarrollo y pruebas manuales | Desarrollador |
 | Local integración | `http://127.0.0.1:3101` | Servidor levantado por `pnpm test:integration` | Suite automatizada |
 | QA Vercel | `https://workout-cool-ten.vercel.app/` | Validación funcional, Postman y aceptación | Equipo QA |
-| Base de datos QA | Neon PostgreSQL | Persistencia de pruebas controladas | Equipo backend |
+| Base de datos QA | Neon PostgreSQL | Persistencia de pruebas controladas | Desarrollador|
 | CI | GitHub Actions | Lint, unitarias, coverage, integración, E2E y build | Repositorio |
 | CD | Vercel | Build y despliegue automático | Vercel |
 
@@ -178,9 +178,9 @@ Nota importante: en este repositorio los endpoints de App Router están en `app/
 | `/tools/calorie-calculator` | Calculadora de calorías | Sistema, aceptación | Playwright |
 | `/tools/heart-rate-zones` | Zonas de frecuencia cardíaca | Sistema, aceptación | Playwright |
 
-## 8. Plan de colecciones Postman
+## 8. Plan de colecciones Postman / Bruno
 
-### 8.1 Colecciones sugeridas
+### 8.1 Colecciones 
 
 | Colección | Objetivo |
 |-----------|----------|
@@ -199,8 +199,8 @@ Nota importante: en este repositorio los endpoints de App Router están en `app/
 | `baseUrl` | URL QA desplegada | `https://workout-cool-ten.vercel.app` |
 | `localBaseUrl` | URL local manual | `http://localhost:3000` |
 | `integrationBaseUrl` | URL suite integración | `http://127.0.0.1:3101` |
-| `email` | Usuario de prueba | `test@gmail.com` |
-| `password` | Password de prueba | Guardar solo en entorno local/Postman, no en Git |
+| `email` | Usuario de prueba | premium: `test@gmail.com`, admin:`admin@gmail.com` |
+| `password` | Password de prueba | premium:` 12345678`, admin:`admin123` |
 | `cookie` | Cookie Better Auth | Se captura tras login/sign-up |
 | `userId` | ID de usuario autenticado | Variable dinámica |
 | `sessionId` | ID de sesión workout | Variable dinámica |
@@ -252,24 +252,9 @@ Nota importante: en este repositorio los endpoints de App Router están en `app/
 | `pnpm test:e2e:programs:deployed` | Existente | Playwright E2E del modulo Programs contra Vercel |
 | `pnpm test:e2e:ui` | Existente | Playwright E2E en modo UI |
 
-### 9.2 Scripts sugeridos
 
-Estos scripts son mejoras pendientes o complementarias para completar HITO 3:
 
-| Script sugerido | Objetivo | Requiere |
-|-----------------|----------|----------|
-| `test:postman` | Ejecutar colección Postman con Newman | Instalar `newman` |
-| `test:ci` | Ejecutar lint, unitarias, integración y build | Ajuste de scripts |
-
-Ejemplo futuro:
-
-```json
-{
-  "test:postman": "newman run postman/workoutcool.postman_collection.json -e postman/qa.postman_environment.json"
-}
-```
-
-### 9.3 Ejecución local recomendada
+### 9.2 Ejecución local recomendada
 
 ```bash
 pnpm install
@@ -282,7 +267,7 @@ pnpm test:e2e
 pnpm build
 ```
 
-### 9.4 Ejecución CI actual
+### 9.3 Ejecución CI actual
 
 El workflow `.github/workflows/ci.yml` ejecuta:
 
@@ -293,16 +278,7 @@ El workflow `.github/workflows/ci.yml` ejecuta:
 | `e2e` | PostgreSQL 16 temporal, Chromium Playwright, `prisma db push`, `pnpm test:e2e` y artifact de reporte |
 | `build` | checkout, setup pnpm, Node 22, install, Prisma generate y build con variables dummy |
 
-### 9.5 Mejora recomendada para CI
 
-| Mejora | Motivo |
-|--------|--------|
-| Mantener `pnpm test:integration` en CI | Incluir integración HITO 3 en cada push/PR |
-| Usar servicio PostgreSQL ephemeral | Evitar tocar DB productiva durante CI |
-| Publicar coverage como artifact | Evidencia para informe |
-| Publicar reporte Playwright como artifact | Evidencia E2E |
-| Ejecutar Newman si se crea colección Postman | Automatizar pruebas de API |
-| Separar secrets QA de secrets producción | Seguridad |
 
 ## 10. Casos de integración por módulo
 
@@ -378,7 +354,7 @@ El HITO 3 se considera completado cuando:
 - `pnpm test` pasa.
 - `pnpm test:coverage` genera reporte.
 - `pnpm test:integration` pasa o las fallas quedan registradas.
-- Casos Postman críticos ejecutados con evidencia.
+- Casos Postman/Bruno  críticos ejecutados con evidencia.
 - Casos E2E críticos ejecutados o marcados como pendientes justificados.
 - Incidentes documentados con severidad.
 - Evidencias adjuntas en Wiki.
@@ -394,7 +370,7 @@ El HITO 3 se considera completado cuando:
 | Webhooks requieren firmas válidas | Dificulta pruebas manuales | Usar Stripe CLI y payloads sandbox |
 | Checkout real no debe ejecutarse en producción | Riesgo de transacciones reales | Usar staging/mocks/proveedor sandbox |
 | E2E depende de navegadores Playwright instalados | Puede fallar si Chromium no existe en local/CI | Ejecutar `pnpm exec playwright install chromium` |
-| Postman no está versionado | Menor trazabilidad | Crear carpeta `postman/` |
+| Postman /Bruno no está versionado | Menor trazabilidad | Crear carpeta `workout-cool/` de coleciones en Bruno/Postman |
 | Secrets en CI | Riesgo de exposición | Usar GitHub Secrets y no subir credenciales |
 | Pruebas de integración requieren red y DB | Pueden fallar por disponibilidad externa | Usar DB test estable o PostgreSQL ephemeral |
 
@@ -413,29 +389,9 @@ El HITO 3 se considera completado cuando:
 | Incidentes | Tabla con severidad y acción |
 | Aceptación QA | Checklist firmado o aprobado |
 
-## 17. Publicación en GitHub Wiki
 
-Contenido sugerido para Wiki:
 
-| Página Wiki | Archivo fuente |
-|-------------|----------------|
-| `HITO 3 - Plan de pruebas` | `docs/hito-3-plan-pruebas-sistema-integracion-e2e.md` |
-| `HITO 3 - Informe de resultados` | `docs/hito-3-informe-resultados-pruebas.md` |
-| `LAB 08 - Integración` | `docs/lab-08-integration-tests.md` |
-| `Plan de pruebas unitarias` | `docs/unit-test-plan.md` |
-| `Flujos de integración Auth DB Premium` | `docs/integration-flow-auth-db-premium.md` |
-| `Pruebas funcionales entrenamiento` | `docs/functional-test-training.md` |
-
-Pasos:
-
-1. Abrir GitHub Wiki del repositorio.
-2. Crear página nueva con el nombre indicado.
-3. Copiar el contenido Markdown.
-4. Adjuntar capturas o links de evidencia.
-5. Guardar versión.
-6. Enlazar la página desde el índice de la Wiki.
-
-## 18. Recomendaciones técnicas
+## 17. Recomendaciones técnicas
 
 1. Ampliar Playwright desde smoke tests públicos hacia flujos autenticados críticos.
 2. Agregar Newman si se decide versionar Postman.
@@ -445,6 +401,6 @@ Pasos:
 6. Separar secretos QA de secretos productivos.
 7. Mantener la suite actual de integración como base y ampliarla hacia webhooks/premium checkout en sandbox.
 
-## 19. Conclusión del plan
+## 18. Conclusión del plan
 
 El proyecto ya cuenta con una base sólida de pruebas unitarias y una suite real de integración para Auth/User, Workout Sessions, Exercises, Programs y Premium Status. Para completar HITO 3 con nivel de entrega académico y técnico, se debe complementar la cobertura con pruebas de sistema manuales/Postman, aceptación, E2E y CI/CD. Este plan define la ruta, los módulos prioritarios, los endpoints, las herramientas y las evidencias necesarias para publicar el proceso completo en GitHub Wiki.
