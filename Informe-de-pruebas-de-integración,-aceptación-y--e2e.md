@@ -246,26 +246,22 @@ Casos especificos:
 | INT-PROG-07 | Validar grafo completo directamente en DB | Todas las entidades anteriores | Aprobado |
 | INT-PROG-08 | Casos negativos de auth y slug inexistente | API Programs | Aprobado |
 
-## 8. Resultados Postman
+## 8. Colecciones en Bruno
 
-No se detectó una colección Postman versionada en el repositorio.
+Se creo un repositorio   en [workout-cool-postman](https://github.com/Tabanos-Team/workout-cool-postman.git) para las colecciones en Bruno porque no es una  opción gratuita en comparacion con postman  para trabajo colaborativo.
 
 | Colección | Estado | Observación |
 |-----------|--------|-------------|
-| Auth | Pendiente | Crear colección |
-| User | Pendiente | Crear colección |
-| Workout Sessions | Pendiente | Puede basarse en LAB 08 |
+| Auth | creado | Crear colección |
+| User | creado | Crear colección |
+| Workout Sessions | creado | ninguna|
 | Exercises | Pendiente | Crear requests de filtros y errores |
-| Programs | Pendiente | Crear requests públicos y autenticados |
+| Programs | creado | coleciones creadas y validadas  |
 | Premium | Pendiente | Usar ambiente sandbox |
 | Webhooks | Pendiente | Requiere firmas o herramientas externas |
 
-Evidencia requerida para completar:
-
-- Export de colección `.postman_collection.json`.
-- Export de environment `.postman_environment.json`.
-- Capturas de ejecución.
-- Si se usa Newman, log de ejecución.
+Se creo las variables de entorno:
+<img width="1264" height="476" alt="Image" src="https://github.com/user-attachments/assets/2a0d2fc6-4a4d-4c0d-8ee5-61a5345f3875" />
 
 ## 9. Resultados E2E
 
@@ -335,16 +331,11 @@ Evidencia generada:
 | Comando | `pnpm test:e2e:programs:deployed` |
 | URL evaluada | `https://workout-cool-ten.vercel.app` |
 
+
 Observación técnica de la ejecución: durante navegación pública, React reportó un mismatch de hidratación en `src/features/layout/Header.tsx` entre el enlace de login y el botón de logout. La suite E2E no falló porque las páginas renderizaron y respondieron correctamente, pero se registra como discrepancia no bloqueante para revisión.
 
-Casos E2E críticos aún pendientes:
+<img width="1920" height="1008" alt="Image" src="https://github.com/user-attachments/assets/c1201156-460d-46d5-8f04-f1c12215f162" />
 
-| ID | Flujo | Estado |
-|----|-------|--------|
-| E2E-AUTH-01 | Registro/login y sesión visible | Pendiente |
-| E2E-WKT-01 | Crear entrenamiento desde builder | Pendiente |
-| E2E-WKT-02 | Finalizar sesión y verla en historial | Pendiente |
-| E2E-PROG-03 | Programas: inscripcion desde UI autenticada | Pendiente |
 
 ### 9.1 Pruebas de aceptacion del modulo Programs
 
@@ -380,6 +371,8 @@ Jobs actualizados:
 | `e2e` | PostgreSQL 16 service, `prisma db push`, Playwright Chromium, `pnpm test:e2e`, artifact report | Implementado |
 | `build` | install, Prisma generate, `pnpm build` | Implementado |
 
+<img width="1920" height="1008" alt="Image" src="https://github.com/user-attachments/assets/4d9e7e34-9262-4905-89eb-70e820abc249" />
+
 Pendientes recomendados:
 
 | Mejora | Estado |
@@ -400,11 +393,12 @@ Pendientes recomendados:
 | `GET /api/programs` | HTTP 200 |
 | Estado | Despliegue accesible |
 
-Evidencia a adjuntar:
+- Link del deployment Vercel [workout-col](https://workout-cool-ten.vercel.app/).
 
-- Link del deployment Vercel.
-- Captura de estado del deployment.
-- Captura de URL funcionando.
+
+
+<img width="1920" height="1008" alt="Image" src="https://github.com/user-attachments/assets/a1dedb54-2dc3-43f4-a5a3-0ac942e80154" />
+
 
 ## 11. Tabla general de resultados por módulo
 
