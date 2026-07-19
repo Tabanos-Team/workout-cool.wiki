@@ -266,6 +266,32 @@ Test Files  1 passed (1)
 Tests       9 passed (9)
 Duration    3087 ms
 ```
+Log terminal detallado con reporter verbose:
+| ID | Caso ejecutado | Log terminal | Estado |
+| :--- | :--- | :--- | :--- |
+| BRU-PREM-01 | Premium Billing/Get Premium Plans - LATAM (200 OK) | ✓ returns 200<br>✓ returns a plans array and the requested region<br>✓ plan payload has the premium contract when plans exist | Aprobado |
+| BRU-PREM-02 | Premium Billing/Get Premium Plans - Timezone Detection (200 OK) | ✓ returns 200<br>✓ detects LATAM from America/Lima timezone | Aprobado |
+| BRU-PREM-03 | Premium Billing/Get Premium Status - Anonymous (200 OK) | ✓ anonymous premium status returns 200<br>✓ anonymous user is not premium | Aprobado |
+| BRU-PREM-04 | Premium Billing/Get Billing Status - Requires Auth (401 Unauthorized) | ✓ rejects anonymous billing status access<br>✓ returns Unauthorized error | Aprobado |
+
+### Resumen del log
+
+| Metric | Result |
+| :--- | :--- |
+| Status | ✓ PASS |
+| Requests | 4 (4 Passed) |
+| Tests | 9/9 |
+| Assertions | 0/0 |
+| Duration (ms) | 3087 |
+
+### Casos específicos
+
+| ID | Caso | Entidades principales | Resultado |
+| :--- | :--- | :--- | :--- |
+| BRU-PREM-01 | Listar catálogo de planes LATAM | `plans` | Aprobado |
+| BRU-PREM-02 | Detección automática de Zona Horaria | API Context / Regionalization | Aprobado |
+| BRU-PREM-03 | Consultar estado Premium de anónimo | `subscriptions` / Anonymous context | Aprobado |
+| BRU-PREM-04 | Validación negativa de protección de rutas | API Security Control | Aprobado |
 
 ## 8. Colecciones en Bruno
 
