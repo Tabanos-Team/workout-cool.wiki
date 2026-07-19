@@ -246,6 +246,26 @@ Casos especificos:
 | INT-PROG-07 | Validar grafo completo directamente en DB | Todas las entidades anteriores | Aprobado |
 | INT-PROG-08 | Casos negativos de auth y slug inexistente | API Programs | Aprobado |
 
+### 7.5 Resultado específico del módulo Premium/Billing
+
+La colección en `bruno-tests/Premium Billing` valida el flujo público, la detección de regiones geográficas y las restricciones de seguridad para usuarios anónimos contra las API routes expuestas. Para la evidencia desplegada se ejecutó contra Vercel con datos reales de Neon.
+
+Entidades cubiertas:
+
+| Entidad | Cobertura |
+| :--- | :--- |
+| `plans` | Listado y estructuración de planes según región geográfica |
+| `subscriptions` | Restricción y protección de contratos de facturación |
+
+Resultado ejecutado contra deploy:
+
+```text
+bru run "Premium Billing" --env "QA Vercel"
+
+Test Files  1 passed (1)
+Tests       9 passed (9)
+Duration    3087 ms
+
 ## 8. Colecciones en Bruno
 
 Se creo un repositorio   en [workout-cool-postman](https://github.com/Tabanos-Team/workout-cool-postman.git) para las colecciones en Bruno porque no es una  opción gratuita en comparacion con postman  para trabajo colaborativo.
