@@ -265,6 +265,7 @@ bru run "Premium Billing" --env "QA Vercel"
 Test Files  1 passed (1)
 Tests       9 passed (9)
 Duration    3087 ms
+```
 
 ## 8. Colecciones en Bruno
 
