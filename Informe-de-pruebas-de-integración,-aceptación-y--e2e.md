@@ -293,6 +293,8 @@ Log terminal detallado con reporter verbose:
 | BRU-PREM-03 | Consultar estado Premium de anónimo | `subscriptions` / Anonymous context | Aprobado |
 | BRU-PREM-04 | Validación negativa de protección de rutas | API Security Control | Aprobado |
 
+<img width="753" height="496" alt="image" src="https://github.com/user-attachments/assets/644f91f3-6634-4a0e-97d8-5459d96f46dc" />
+
 ## 8. Colecciones en Bruno
 
 Se creo un repositorio   en [workout-cool-postman](https://github.com/Tabanos-Team/workout-cool-postman.git) para las colecciones en Bruno porque no es una  opción gratuita en comparacion con postman  para trabajo colaborativo.
