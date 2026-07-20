@@ -78,6 +78,7 @@ Se detectaron pruebas unitarias y de componentes en:
 Evidencia a adjuntar:
 
 - Captura de terminal.
+<img width="855" height="416" alt="image" src="https://github.com/user-attachments/assets/4f3eb3e0-379f-4503-a078-31bf367a2873" />
 - Log de GitHub Actions.
 - Link al job de CI.
 
