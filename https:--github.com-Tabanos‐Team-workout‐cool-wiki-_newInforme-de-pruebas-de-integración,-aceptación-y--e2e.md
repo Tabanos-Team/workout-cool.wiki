@@ -104,7 +104,9 @@ Resultado:
 Evidencia a adjuntar:
 
 - Captura de consola.
+<img width="987" height="888" alt="image" src="https://github.com/user-attachments/assets/657c1449-ae90-4e0a-9eb3-6c09cf8a1f83" />
 - Captura de `coverage/index.html`.
+<img width="1571" height="711" alt="image" src="https://github.com/user-attachments/assets/e0cbaac6-2e7c-4550-b5ba-ffcf40331ef4" />
 - Artifact `coverage-report` de GitHub Actions.
 
 ## 7. Resultados de pruebas de integración
