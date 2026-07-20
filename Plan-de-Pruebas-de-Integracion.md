@@ -278,9 +278,75 @@ El workflow `.github/workflows/ci.yml` ejecuta:
 | `e2e` | PostgreSQL 16 temporal, Chromium Playwright, `prisma db push`, `pnpm test:e2e` y artifact de reporte |
 | `build` | checkout, setup pnpm, Node 22, install, Prisma generate y build con variables dummy |
 
+## 10. Pruebas de rendimiento
 
+Las pruebas de rendimiento se realizaron con Grafana k6. El objetivo fue verificar el comportamiento de los principales servicios REST bajo diferentes niveles de concurrencia, evaluando tiempos de respuesta, porcentaje de errores y estabilidad del sistema.
 
-## 10. Casos de integración por módulo
+Los escenarios implementados siguieron una estrategia incremental compuesta por Smoke, Load, Stress y Spike, permitiendo observar el comportamiento del sistema desde una carga mínima hasta un incremento abrupto de usuarios concurrentes. Durante las pruebas se evaluaron los servicios de autenticación, consulta de perfil, gestión de preferencias y sincronización de sesiones de entrenamiento, por ser las funcionalidades críticas del sistema.
+
+Los umbrales de aceptación fueron definidos tomando como referencia los criterios de percepción del usuario propuestos por Nielsen, la metodología Apdex para evaluación del rendimiento de aplicaciones y las recomendaciones ampliamente utilizadas para APIs REST, complementadas con un proceso de calibración basado en el comportamiento real del sistema durante las pruebas preliminares. De esta forma, los umbrales representan valores alcanzables por la arquitectura desplegada sin dejar de detectar regresiones de rendimiento.
+
+### 10.1 Escenarios ejecutados
+
+| Escenario | Configuración de la carga | Objetivo |
+|-----------|---------------------------|----------|
+| Smoke | 1 usuario virtual (VU) durante 30 s | Verificar el funcionamiento básico del sistema y establecer el tiempo de respuesta base (*baseline*) sin carga significativa. |
+| Load | 20 usuarios virtuales (VUs) durante 2 min | Evaluar el comportamiento del sistema bajo una carga representativa de operación normal. |
+| Stress | Hasta 50 usuarios virtuales (VUs) durante 3 min | Analizar la degradación progresiva del rendimiento al incrementar la carga de usuarios concurrentes e identificar el punto en el que el servicio comienza a deteriorarse. |
+| Spike | Hasta 100 usuarios virtuales (VUs) durante 40 s | Evaluar la capacidad del sistema para responder ante incrementos súbitos de usuarios concurrentes y medir su estabilidad durante picos de demanda. |
+
+### 10.2 Umbrales de aceptación
+
+Los umbrales utilizados durante la ejecución fueron los siguientes.
+
+Métrica	Umbral
+
+| Métrica | Umbral de aceptación |
+|---------|---------------------:|
+| HTTP Requests fallidas | < 1 % |
+| Tiempo de respuesta HTTP (p95) | < 700 ms |
+| Tiempo de respuesta HTTP (p99) | < 1200 ms |
+| Inicio de sesión (p95) | < 400 ms |
+| Inicio de sesión (p99) | < 800 ms |
+| Perfil de usuario (p95) | < 300 ms |
+| Perfil de usuario (p99) | < 600 ms |
+| Preferencias (GET) (p95) | < 300 ms |
+| Preferencias (PUT) (p95) | < 400 ms |
+| Sincronización de entrenamiento (p95) | < 700 ms |
+| Sincronización de entrenamiento (p99) | < 1200 ms |
+
+### 10.3 Resultados obtenidos
+
+La ejecución completa de la batería de pruebas mostró que el sistema mantuvo un comportamiento estable durante los cuatro escenarios de carga. No se registraron errores HTTP en las operaciones evaluadas y todos los umbrales definidos fueron satisfechos.
+
+| Métrica | Smoke | Load | Stress | Spike | Estado |
+|---------|:-----:|:----:|:------:|:-----:|:------:|
+| Tiempo de respuesta HTTP (p95) | 339 ms | 387 ms | 382 ms | 373 ms | Aprobado |
+| Tiempo de respuesta HTTP (p99) | 382 ms | 416 ms | 406 ms | 400 ms | Aprobado |
+| Perfil de usuario (p95) | 241 ms | 273 ms | 259 ms | 261 ms | Aprobado |
+| Perfil de usuario (p99) | 241 ms | 397 ms | 314 ms | 291 ms | Aprobado |
+| Preferencias (GET) (p95) | 261 ms | 267 ms | 256 ms | 257 ms | Aprobado |
+| Preferencias (PUT) (p95) | 250 ms | 269 ms | 260 ms | 256 ms | Aprobado |
+| Sincronización de entrenamiento (p95) | 382 ms | 401 ms | 401 ms | 393 ms | Aprobado |
+| Sincronización de entrenamiento (p99) | 391 ms | 423 ms | 431 ms | 411 ms | Aprobado |
+
+### 10.4 Evaluación
+
+Los resultados obtenidos indican que el sistema mantiene tiempos de respuesta inferiores a 450 ms incluso durante escenarios de estrés y picos de carga, manteniéndose dentro de los límites definidos para las operaciones críticas. Asimismo, no se observaron incrementos significativos de latencia entre los escenarios de Load, Stress y Spike, lo que evidencia un comportamiento estable de la aplicación frente al incremento de usuarios concurrentes.
+
+Durante las primeras ejecuciones se identificaron respuestas HTTP 429 (Too Many Requests) asociadas al mecanismo de protección del servicio de autenticación y errores derivados del uso de identificadores de ejercicios inexistentes en las pruebas sintéticas. Una vez corregida la estrategia de creación de usuarios de prueba y empleando identificadores válidos de ejercicios, las pruebas finales finalizaron sin errores funcionales, cumpliéndose el 100 % de los umbrales establecidos.
+
+Los resultados permiten concluir que la arquitectura desplegada de Workout Cool presenta un nivel de rendimiento adecuado para la carga evaluada, manteniendo tiempos de respuesta consistentes y sin degradaciones apreciables entre escenarios, lo que constituye un indicador favorable de la calidad del sistema desde la perspectiva del atributo de rendimiento.
+
+### 10.5 Evidencia
+
+<img width="684" height="498" alt="image" src="https://github.com/user-attachments/assets/e8bd3323-6820-40a0-bc94-1b1bebe300ba" />
+<img width="683" height="528" alt="image" src="https://github.com/user-attachments/assets/f5c85021-20ee-4773-b081-278087d65413" />
+<img width="680" height="560" alt="image" src="https://github.com/user-attachments/assets/313a3bc5-9957-4bff-95cb-320fa018c15c" />
+
+Figura 1. Resumen de ejecución de k6 mostrando el cumplimiento de los umbrales de rendimiento y las métricas p95 y p99 obtenidas para cada escenario de carga.
+
+## 11. Casos de integración por módulo
 
 | ID | Módulo | Caso | Entrada | Resultado esperado | Prioridad |
 |----|--------|------|---------|--------------------|-----------|
@@ -301,7 +367,7 @@ El workflow `.github/workflows/ci.yml` ejecuta:
 | INT-WH-01 | Stripe webhook | Firma inválida | Payload sin firma válida | Rechazo controlado | Media |
 | INT-WH-02 | RevenueCat webhook | Evento sandbox válido | Payload firmado | DB sincronizada | Media |
 
-## 11. Casos E2E sugeridos
+## 12. Casos E2E sugeridos
 
 | ID | Flujo E2E | Pasos principales | Resultado esperado | Prioridad |
 |----|-----------|------------------|--------------------|-----------|
@@ -316,7 +382,7 @@ El workflow `.github/workflows/ci.yml` ejecuta:
 | E2E-09 | Admin | Login admin, listar usuarios/programas | Panel accesible para admin | Media |
 | E2E-10 | Tools públicos | Abrir BMI/calorías, ingresar datos | Resultado calculado correctamente | Baja |
 
-## 12. Casos de aceptación QA
+## 13. Casos de aceptación QA
 
 | ID | Historia / necesidad | Criterio de aceptación | Evidencia requerida |
 |----|----------------------|------------------------|--------------------|
@@ -332,7 +398,7 @@ El workflow `.github/workflows/ci.yml` ejecuta:
 | QA-10 | Admin puede acceder a panel | Usuario admin ve dashboard | Captura admin |
 | QA-11 | Tools públicos calculan resultados | Inputs válidos producen cálculo | Captura de resultado |
 
-## 13. Criterios de entrada
+## 14. Criterios de entrada
 
 Antes de ejecutar pruebas de sistema y aceptación:
 
@@ -347,7 +413,7 @@ Antes de ejecutar pruebas de sistema y aceptación:
 - Colección Postman preparada si aplica.
 - Playwright instalado si se ejecutarán E2E.
 
-## 14. Criterios de salida
+## 15. Criterios de salida
 
 El HITO 3 se considera completado cuando:
 
@@ -362,7 +428,7 @@ El HITO 3 se considera completado cuando:
 - Despliegue Vercel QA responde.
 - QA aprueba criterios de aceptación prioritarios.
 
-## 15. Riesgos y limitaciones
+## 16. Riesgos y limitaciones
 
 | Riesgo | Impacto | Mitigación |
 |--------|---------|------------|
@@ -374,7 +440,7 @@ El HITO 3 se considera completado cuando:
 | Secrets en CI | Riesgo de exposición | Usar GitHub Secrets y no subir credenciales |
 | Pruebas de integración requieren red y DB | Pueden fallar por disponibilidad externa | Usar DB test estable o PostgreSQL ephemeral |
 
-## 16. Evidencias que el equipo debe capturar
+## 17. Evidencias que el equipo debe capturar
 
 | Evidencia | Formato sugerido |
 |-----------|------------------|
@@ -391,7 +457,7 @@ El HITO 3 se considera completado cuando:
 
 
 
-## 17. Recomendaciones técnicas
+## 18. Recomendaciones técnicas
 
 1. Ampliar Playwright desde smoke tests públicos hacia flujos autenticados críticos.
 2. Agregar Newman si se decide versionar Postman.
@@ -401,6 +467,6 @@ El HITO 3 se considera completado cuando:
 6. Separar secretos QA de secretos productivos.
 7. Mantener la suite actual de integración como base y ampliarla hacia webhooks/premium checkout en sandbox.
 
-## 18. Conclusión del plan
+## 19. Conclusión del plan
 
 El proyecto ya cuenta con una base sólida de pruebas unitarias y una suite real de integración para Auth/User, Workout Sessions, Exercises, Programs y Premium Status. Para completar HITO 3 con nivel de entrega académico y técnico, se debe complementar la cobertura con pruebas de sistema manuales/Postman, aceptación, E2E y CI/CD. Este plan define la ruta, los módulos prioritarios, los endpoints, las herramientas y las evidencias necesarias para publicar el proceso completo en GitHub Wiki.
